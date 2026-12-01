@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="conteudo">
+  <div class="loading-state" style="padding-top:80px;">Carregando...</div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+// ---- Radio: se o campo "Site" for o link de uma radio (stream), mostra o botao Ouvir radio ----
+function ehStreamDeRadio(valor) {
+  if (!valor) return false;
+  const v = String(valor).trim().toLowerCase();
+  const m = v.match(/^(?:https?:\/\/)?([^/?#]+)([^?#]*)/);
+  if (!m) return false;
+  const host = m[1], caminho = m[2] || '';
+  if (host.startsWith('stream.zeno.fm')) return true;
+  if (/\.(mp3|aac|m3u8|pls|ogg|opus)$/.test(caminho)) return true;
+  if (/\/(stream|live|listen|autodj)(\/|$)/.test(caminho) && !/^(www\.|play\.)?radios\.com\.br/.test(host)) return true;
+  if (/:(7|8|9)\d{3}$/.test(host)) return true;
+  return false;
+}
+function montarLinkRadio(valor) {
+  let v = String(valor).trim();
+  if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  if (/^http:\/\/stream\.zeno\.fm\//i.test(v)) v = v.replace(/^http:/i, 'https:');
+  if (/^https:\/\/stream\.zeno\.fm\//i.test(v)) v = v.split('?')[0];
+  return v;
+}
+let _radioAudio = null, _radioUrl = null, _radioNome = '', _radioFoto = '', _radioEstado = 'parada';
+function _radioObj() {
+  if (_radioAudio) return _radioAudio;
+  const a = new Audio();
+  a.addEventListener('playing', function () { _radioEstado = 'tocando'; radioAtualizarUI(); });
+  a.addEventListener('waiting', function () { if (_radioEstado === 'tocando') { _radioEstado = 'carregando'; radioAtualizarUI(); } });
+  a.addEventListener('pause', function () { if (_radioEstado !== 'erro') { _radioEstado = 'parada'; radioAtualizarUI(); } });
+  a.addEventListener('error', function () { _radioEstado = 'erro'; radioAtualizarUI(); });
+  _radioAudio = a;
+  return a;
+}
+function radioTocar() {
+  const a = _radioObj();
+  a.src = _radioUrl; // radio ao vivo: sempre reconecta no ponto atual
+  _radioEstado = 'carregando';
+  radioAtualizarUI();
+  a.play().catch(function () { _radioEstado = 'erro'; radioAtualizarUI(); });
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: _radioNome, artist: 'R\u00E1dio ao vivo \u00B7 DivinópolisTem',
+        artwork: _radioFoto ? [{ src: _radioFoto, sizes: '400x400', type: 'image/jpeg' }] : []
+      });
+      navigator.mediaSession.setActionHandler('pause', radioPausar);
+      navigator.mediaSession.setActionHandler('play', radioTocar);
+    } catch (e) {}
+  }
+}
+function radioPausar() { if (_radioAudio) _radioAudio.pause(); }
+function radioAlternar() {
+  if (_radioEstado === 'tocando' || _radioEstado === 'carregando') radioPausar(); else radioTocar();
+}
+function radioAtualizarUI() {
+  const ativa = _radioEstado === 'tocando' || _radioEstado === 'carregando';
+  const textos = {
+    parada: 'Pausada',
+    carregando: 'Carregando...',
+    tocando: 'Ao vivo',
+    erro: 'N\u00E3o foi poss\u00EDvel tocar. Toque em play para tentar de novo'
+  };
+  const ov = document.getElementById('radioTela');
+  if (ov) {
+    ov.querySelector('.rt-status').textContent = textos[_radioEstado];
+    ov.classList.toggle('rt-on', _radioEstado === 'tocando');
+    ov.querySelector('.rt-play').textContent = ativa ? '\u23F8' : '\u25B6';
+  }
+  document.querySelectorAll('button[data-radio]').forEach(function (b) {
+    b.textContent = ativa ? '\uD83D\uDCFB R\u00E1dio tocando' : '\u25B6 Ouvir r\u00E1dio';
+  });
+}
+function fecharTelaRadio() {
+  const ov = document.getElementById('radioTela');
+  if (ov) ov.style.display = 'none';
+  document.body.style.overflow = '';
+}
+function abrirTelaRadio(btn) {
+  const url = montarLinkRadio(btn.dataset.url);
+  const mudou = _radioUrl !== url;
+  _radioUrl = url;
+  _radioNome = btn.dataset.nome || 'R\u00E1dio';
+  _radioFoto = btn.dataset.foto || '';
+  if (!document.getElementById('radioCss')) {
+    const st = document.createElement('style');
+    st.id = 'radioCss';
+    st.textContent = `
+#radioTela{display:none;position:fixed;inset:0;z-index:2000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:linear-gradient(180deg,#2a2035 0%,#17111d 100%);font-family:inherit}
+#radioTela .rt-voltar{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.12);border:0;color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;cursor:pointer}
+#radioTela .rt-foto{width:176px;height:176px;border-radius:28px;object-fit:cover;background:#3b2f48;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#radioTela .rt-nome{margin:6px 0 0;font-size:24px;font-weight:800;line-height:1.2}
+#radioTela .rt-sub{font-size:13px;color:#c9bfd6;letter-spacing:.04em;text-transform:uppercase}
+#radioTela .rt-eq{display:flex;gap:5px;align-items:flex-end;height:30px;margin-top:4px}
+#radioTela .rt-eq i{display:block;width:6px;height:6px;border-radius:3px;background:#f59e0b;transition:height .2s}
+#radioTela.rt-on .rt-eq i{animation:rtEq 0.9s ease-in-out infinite}
+#radioTela.rt-on .rt-eq i:nth-child(2){animation-delay:.15s}
+#radioTela.rt-on .rt-eq i:nth-child(3){animation-delay:.3s}
+#radioTela.rt-on .rt-eq i:nth-child(4){animation-delay:.45s}
+#radioTela.rt-on .rt-eq i:nth-child(5){animation-delay:.6s}
+@keyframes rtEq{0%,100%{height:6px}50%{height:28px}}
+#radioTela .rt-status{font-size:14px;color:#e5def0;min-height:20px;max-width:280px}
+#radioTela .rt-play{width:84px;height:84px;border-radius:50%;border:0;background:#f59e0b;color:#17111d;font-size:34px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(245,158,11,.4);margin-top:6px}
+#radioTela .rt-dica{font-size:12px;color:#a99bbd;max-width:300px;margin-top:10px}`;
+    document.head.appendChild(st);
+  }
+  let ov = document.getElementById('radioTela');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'radioTela';
+    ov.innerHTML = '<button type="button" class="rt-voltar" onclick="fecharTelaRadio()">\u2190 Voltar</button>' +
+      '<img class="rt-foto" alt="">' +
+      '<h2 class="rt-nome"></h2>' +
+      '<div class="rt-sub">\uD83D\uDCFB R\u00E1dio ao vivo</div>' +
+      '<div class="rt-eq"><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<div class="rt-status"></div>' +
+      '<button type="button" class="rt-play" onclick="radioAlternar()">\u25B6</button>' +
+      '<div class="rt-dica">A r\u00E1dio continua tocando se voc\u00EA voltar para o perfil.</div>';
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('.rt-nome').textContent = _radioNome;
+  const img = ov.querySelector('.rt-foto');
+  if (_radioFoto) { img.src = _radioFoto; img.style.display = ''; } else { img.style.display = 'none'; }
+  ov.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  if (mudou || _radioEstado === 'parada' || _radioEstado === 'erro') radioTocar();
+  radioAtualizarUI();
+}
+
+function montarLinkRede(rede, valor) {
+  const v = valor.trim();
+  if (v.startsWith('http://') || v.startsWith('https://')) return v;
+  const usuario = v.replace(/^@/, '');
+  if (rede === 'instagram') return `https://instagram.com/${usuario}`;
+  if (rede === 'tiktok') return `https://tiktok.com/@${usuario}`;
+  return `https://youtube.com/${v.startsWith('@') ? v : `@${usuario}`}`;
+}
+
+async function carregar() {
+  const el = document.getElementById('conteudo');
+  if (!id) {
+    el.innerHTML = '<div class="error-state" style="padding-top:80px;">Prestador não encontrado.</div>';
+    return;
+  }
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/${id}`);
+    if (!resp.ok) throw new Error('não encontrado');
+    const p = await resp.json();
+
+    const galeriaHtml = (p.galeria && p.galeria.length > 0) ? `
+      <div class="gallery-row" ${p.galeria.length > 6 ? 'style="display:flex;flex-wrap:wrap;overflow:visible;"' : ''}>
+        ${p.galeria.map(url => `<img src="${urlFoto(url, 320)}" data-full="${url}" alt="" loading="lazy" onclick="abrirLightbox('${url}')">`).join('')}
+      </div>
+    ` : '';
+
+    const descricaoHtml = p.descricao ? `
+      <div class="info-block">
+        <div class="eyebrow">Sobre</div>
+        <p>${escapeHtml(p.descricao)}</p>
+      </div>
+    ` : '';
+
+    const horarioHtml = p.horario_funcionamento ? `
+      <div class="info-block">
+        <div class="eyebrow">Horário de funcionamento</div>
+        <p>${escapeHtml(p.horario_funcionamento)}</p>
+      </div>
+    ` : '';
+
+ const temRedes = p.instagram_url || p.youtube_url || p.tiktok_url || p.site_url;
+    const redesHtml = temRedes ? `
+      <div class="info-block">
+        <div class="eyebrow">Redes sociais</div>
+        <div class="social-row">
+          ${p.instagram_url ? `<a class="social-btn" href="${montarLinkRede('instagram', p.instagram_url)}" target="_blank" rel="noopener">📷 Instagram</a>` : ''}
+          ${p.youtube_url ? `<a class="social-btn" href="${montarLinkRede('youtube', p.youtube_url)}" target="_blank" rel="noopener">▶️ YouTube</a>` : ''}
+          ${p.tiktok_url ? `<a class="social-btn" href="${montarLinkRede('tiktok', p.tiktok_url)}" target="_blank" rel="noopener">🎵 TikTok</a>` : ''}
+          ${p.site_url && ehStreamDeRadio(p.site_url) ? `<button type="button" class="social-btn" style="font-family:inherit;cursor:pointer;" data-url="${escapeHtml(p.site_url)}" data-nome="${escapeHtml(p.nome)}" data-foto="${escapeHtml((p.foto_url || '').replace('/upload/', '/upload/w_400,h_400,c_fill,g_auto,q_auto,f_jpg/'))}" data-radio="1" onclick="abrirTelaRadio(this)">\u25B6 Ouvir r\u00E1dio</button>` : p.site_url ? `<a class="social-btn" href="${/^https?:\/\//i.test(p.site_url) ? p.site_url : 'https://' + p.site_url}" target="_blank" rel="noopener">🌐 Site</a>` : ''}
+        </div>
+      </div>
+    ` : '';
+
+    const numero = (p.whatsapp || '').replace(/\D/g, '');
+    const textoWhats = encodeURIComponent(`Olá ${p.nome}! Vi seu cadastro no DivinópolisTem e gostaria de saber mais.`);
+
+    document.title = `${p.nome} — DivinópolisTem`;
+
+    const ehDono = localStorage.getItem('divinopolistem_device_id') === p.device_id;
+    let avisoVencidoHtml = '';
+    if (ehDono) {
+      try {
+        const statusResp = await fetch(`${API_BASE}/prestadores/${p.id}/assinatura`);
+        if (statusResp.ok) {
+          const status = await statusResp.json();
+          if (status.assinatura_status === 'vencido') {
+            avisoVencidoHtml = `
+              <a href="/editar.html?id=${p.id}" class="aviso-vencido">
+                ⚠️ Sua assinatura venceu — seu cadastro está oculto da busca. Toque aqui pra assinar de novo.
+              </a>`;
+          }
+        }
+      } catch {
+        // silencioso — se falhar, simplesmente não mostra o aviso
+      }
+    }
+
+    el.innerHTML = `
+      <div class="perfil-hero">
+        <img src="${p.foto_url || '/avatar-placeholder.png'}" alt="">
+        <div class="fade"></div>
+        <a href="/" class="back-btn">←</a>
+        ${ehDono ? `<a href="/editar.html?id=${p.id}" class="back-btn" style="right:16px; left:auto;">✏️</a>` : ''}
+      </div>
+      ${avisoVencidoHtml}
+      <div class="perfil-body">
+        <h1>${escapeHtml(p.nome)}</h1>
+        <div class="bairro">${escapeHtml(p.bairro)}</div>
+        <div class="tag-row">
+          <span class="card-tag" style="font-size:11px;">${escapeHtml(p.categoria)}</span>
+        </div>
+        ${galeriaHtml}
+        ${descricaoHtml}
+        ${horarioHtml}
+        ${redesHtml}
+        <a class="cta-whatsapp" href="https://wa.me/${numero}?text=${textoWhats}" target="_blank" rel="noopener">
+          📲 Chamar no WhatsApp
+        </a>
+        ${!ehDono ? `<button type="button" id="btnDenunciar" class="link-denunciar">🚩 Denunciar esse cadastro</button>` : ''}
+      </div>
+    `;
+
+    const btnDenunciar = document.getElementById('btnDenunciar');
+    if (btnDenunciar) {
+      btnDenunciar.addEventListener('click', () => abrirMenuDenuncia(p.id));
+    }
+  } catch (e) {
+    el.innerHTML = '<div class="error-state" style="padding-top:80px;">Não foi possível carregar esse cadastro.</div>';
+  }
+}
+
+// ---- Visualizador de fotos em tela cheia (rola pra cima/baixo, zoom) ----
+function urlFoto(url, largura) {
+  if (!url || url.indexOf('/upload/') === -1) return url;
+  return url.replace('/upload/', '/upload/w_' + largura + ',c_limit,q_auto,f_jpg/');
+}
+function abrirLightbox(url) {
+  fecharLightbox();
+  const fotos = Array.from(document.querySelectorAll('.gallery-row img')).map(function (i) { return i.getAttribute('data-full') || i.getAttribute('src'); });
+  if (!fotos.length) return;
+  if (!document.getElementById('visFotosCss')) {
+    const st = document.createElement('style');
+    st.id = 'visFotosCss';
+    st.textContent =
+      '#visFotos{position:fixed;inset:0;z-index:3000;background:#000;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}' +
+      '#visFotos section{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
+      '#visFotos img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;transition:transform .2s ease;cursor:zoom-in}' +
+      '#visFotos img.zoom{transform:scale(2.5);cursor:zoom-out}' +
+      '.vf-x,.vf-n{position:fixed;top:14px;z-index:3001;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:18px;font:700 14px system-ui,sans-serif}' +
+      '.vf-x{right:14px;width:40px;height:40px;font-size:18px;cursor:pointer}' +
+      '.vf-n{left:14px;padding:9px 14px}' +
+      '.vf-dica{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:3001;background:rgba(0,0,0,.65);color:#fff;font:12px system-ui,sans-serif;padding:7px 14px;border-radius:14px;max-width:88%;text-align:center;transition:opacity .6s}';
+    document.head.appendChild(st);
+  }
+  const v = document.createElement('div');
+  v.id = 'visFotos';
+  fotos.forEach(function (f) {
+    const s = document.createElement('section');
+    const im = document.createElement('img');
+    im.src = urlFoto(f, 1600);
+    im.alt = '';
+    im.draggable = false;
+    im.addEventListener('error', function () { if (im.src !== f) im.src = f; });
+    let ultimo = 0;
+    im.addEventListener('click', function (ev) {
+      const agora = Date.now();
+      if (agora - ultimo < 320) {
+        ultimo = 0;
+        if (im.classList.contains('zoom')) { im.classList.remove('zoom'); }
+        else {
+          const r = im.getBoundingClientRect();
+          im.style.transformOrigin = (((ev.clientX - r.left) / r.width) * 100) + '% ' + (((ev.clientY - r.top) / r.height) * 100) + '%';
+          im.classList.add('zoom');
+        }
+      } else { ultimo = agora; }
+    });
+    s.appendChild(im);
+    v.appendChild(s);
+  });
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'vf-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Fechar');
+  x.onclick = fecharLightbox;
+  const n = document.createElement('div');
+  n.className = 'vf-n';
+  const idx0 = Math.max(0, fotos.indexOf(url));
+  const marcar = function (i) { n.textContent = (i + 1) + ' / ' + fotos.length; };
+  marcar(idx0);
+  v.addEventListener('scroll', function () { marcar(Math.max(0, Math.min(fotos.length - 1, Math.round(v.scrollTop / v.clientHeight)))); });
+  const dica = document.createElement('div');
+  dica.className = 'vf-dica';
+  dica.textContent = fotos.length > 1 ? 'Deslize para cima ou para baixo · Pince ou toque 2x para ampliar' : 'Pince ou toque 2x para ampliar';
+  setTimeout(function () { dica.style.opacity = '0'; }, 3500);
+  setTimeout(function () { if (dica.parentNode) dica.parentNode.removeChild(dica); }, 4300);
+  document.body.appendChild(v);
+  document.body.appendChild(x);
+  document.body.appendChild(n);
+  document.body.appendChild(dica);
+  document.body.style.overflow = 'hidden';
+  v.scrollTop = idx0 * v.clientHeight;
+  window.__visFotosTecla = function (e) { if (e.key === 'Escape') fecharLightbox(); };
+  document.addEventListener('keydown', window.__visFotosTecla);
+}
+function fecharLightbox() {
+  ['visFotos'].forEach(function (id) { const e = document.getElementById(id); if (e) e.remove(); });
+  document.querySelectorAll('.vf-x,.vf-n,.vf-dica').forEach(function (e) { e.remove(); });
+  document.body.style.overflow = '';
+  if (window.__visFotosTecla) { document.removeEventListener('keydown', window.__visFotosTecla); window.__visFotosTecla = null; }
+}
+
+function abrirMenuDenuncia(id) {
+  const motivo = prompt(
+    'Qual o motivo da denúncia?\n\nDigite: "foto" (foto imprópria), "falso" (informação falsa) ou escreva outro motivo:'
+  );
+  if (!motivo) return;
+
+  let motivoFinal = motivo.trim();
+  if (motivoFinal.toLowerCase() === 'foto') motivoFinal = 'Foto imprópria';
+  if (motivoFinal.toLowerCase() === 'falso') motivoFinal = 'Informação falsa';
+
+  fetch(`${API_BASE}/prestadores/${id}/denunciar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ motivo: motivoFinal }),
+  })
+    .then(resp => {
+      if (!resp.ok) throw new Error();
+      alert('Obrigado! Sua denúncia foi registrada e será analisada.');
+    })
+    .catch(() => {
+      alert('Não foi possível enviar a denúncia agora. Tente de novo mais tarde.');
+    });
+}
+
+carregar();
+</script>
+<div id="lightboxOverlay" onclick="fecharLightbox()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:1000; align-items:center; justify-content:center;">
+  <img id="lightboxImg" src="" style="max-width:92%; max-height:85%; border-radius:8px; object-fit:contain;">
+</div>
+
+</body>
+</html>

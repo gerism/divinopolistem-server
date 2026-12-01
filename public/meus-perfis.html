@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Meus perfis — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<main style="max-width:640px; margin:0 auto; padding:24px 16px 40px;">
+  <a href="/" style="color:var(--muted); font-size:13px; text-decoration:none;">← Voltar</a>
+  <h1 id="titulo" style="font-family:'Space Grotesk',sans-serif; font-size:26px; margin:14px 0 6px;">Meus perfis</h1>
+  <p style="color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 20px;">
+    Tem mais de um trabalho? Crie um perfil para cada um (até 3). Cada perfil tem a sua própria assinatura e o seu próprio teste grátis.
+  </p>
+
+  <div id="lista" class="card-list">
+    <div class="loading-state">Carregando...</div>
+  </div>
+
+  <div id="acoes" style="margin-top:18px; text-align:center;"></div>
+</main>
+
+<script>
+const API_BASE = window.location.origin;
+const MAX_PERFIS = 3;
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function getDeviceId() {
+  return localStorage.getItem('divinopolistem_device_id');
+}
+
+(async () => {
+  const listaEl = document.getElementById('lista');
+  const acoesEl = document.getElementById('acoes');
+  const deviceId = getDeviceId();
+
+  if (!deviceId) {
+    window.location.href = '/cadastro.html';
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/meu?device_id=${encodeURIComponent(deviceId)}`);
+    const perfis = await resp.json();
+    if (!resp.ok) throw new Error('erro');
+
+    if (perfis.length === 0) {
+      window.location.href = '/cadastro.html';
+      return;
+    }
+
+    if (perfis.length === 1) document.getElementById('titulo').textContent = 'Meu perfil';
+
+    listaEl.innerHTML = perfis.map(p => `
+      <a class="card" href="/perfil.html?id=${p.id}">
+        <img class="card-avatar" src="${p.foto_url || '/avatar-placeholder.png'}" alt="">
+        <div class="card-body">
+          <div class="card-name">${escapeHtml(p.nome)}</div>
+          <div class="card-meta">
+            <span class="card-tag">${escapeHtml(p.categoria)}</span>
+            <span class="card-bairro">${escapeHtml(p.bairro)}</span>
+          </div>
+        </div>
+      </a>
+    `).join('');
+
+    if (perfis.length < MAX_PERFIS) {
+      acoesEl.innerHTML = '<a href="/cadastro.html" class="btn-primary">+ Adicionar outro perfil</a>';
+    } else {
+      acoesEl.innerHTML = '<span style="color:var(--muted); font-size:13px;">Você já tem o máximo de 3 perfis.</span>';
+    }
+  } catch (e) {
+    listaEl.innerHTML = '<div class="empty-state">Não foi possível carregar seus perfis agora. Tente de novo.</div>';
+  }
+})();
+</script>
+</body>
+</html>

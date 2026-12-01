@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d4ed8">
+<title>Vagas de emprego — DivinópolisTem</title>
+<meta property="og:title" content="Vagas de emprego em Divinópolis, MG — DivinópolisTem">
+<meta property="og:description" content="Encontre trabalho em Divinópolis, MG e fale direto com quem contrata.">
+<style>
+  :root {
+    --azul: #1d4ed8; --azul-claro: #e8efff; --bg: #f4f8ff; --surface: #fff; --surface2: #eaf0ff;
+    --line: #dbe5f5; --texto: #0f1f3d; --muted: #5b6b87; --verde: #16a34a; --ambar: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e3ebf7; color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  #app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+  .topo { background: linear-gradient(to bottom, var(--azul) 0, var(--azul) 64px, transparent 64px); padding-top: env(safe-area-inset-top); }
+  .topo-faixa { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; color: #fff; }
+  .topo-faixa a { font-size: 22px; font-weight: 900; line-height: 1; width: 40px; flex: none; }
+  .topo-faixa b { flex: 1; text-align: center; margin-right: 52px; font-size: 19px; font-weight: 800; }
+
+  .hero { display: flex; align-items: center; gap: 12px; margin: 4px 16px 0; padding: 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(29,78,216,.25); }
+  .hero .ic { width: 52px; height: 52px; border-radius: 16px; background: var(--ambar); display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none; }
+  .hero .tt { font-size: 18px; font-weight: 900; }
+  .hero .st { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .hero .selo { margin-left: auto; background: #dcfce7; color: var(--verde); border-radius: 8px; padding: 4px 8px; font-size: 10px; font-weight: 900; flex: none; }
+
+  .carrossel { margin: 4px 16px 0; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(29,78,216,.25); }
+  .pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pista::-webkit-scrollbar { display: none; }
+  .pista .slide { flex: 0 0 100%; scroll-snap-align: start; display: block; }
+  .pista img { width: 100%; height: auto; aspect-ratio: 3136 / 1344; object-fit: cover; display: block; }
+  .pontos { display: flex; justify-content: center; gap: 6px; padding: 7px 0 2px; }
+  .pontos span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; transition: .2s; }
+  .pontos span.ativo { opacity: 1; background: var(--azul); transform: scale(1.25); }
+  .bloco { padding: 14px 16px 0; }
+  .bloco-fixo { padding-bottom: 8px; }
+  .topo.em-area .carrossel { display: none !important; }
+  .topo.fixo { position: sticky; top: 0; z-index: 20; background: linear-gradient(to bottom, var(--azul) 0, var(--azul) calc(64px + env(safe-area-inset-top)), var(--fundo, #f4f8ff) calc(64px + env(safe-area-inset-top))); }
+  .busca { display: flex; align-items: center; gap: 8px; height: 48px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+  .busca input { flex: 1; border: 0; outline: 0; background: none; font-size: 16px; color: var(--texto); font-family: inherit; min-width: 0; }
+  .busca #limpar { border: 0; background: var(--azul-claro); color: var(--azul); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 900; cursor: pointer; flex: none; padding: 0; }
+
+  .rotulo { margin: 14px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+  .grade { display: flex; flex-wrap: wrap; }
+  .area { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; color: inherit; }
+  .area .moldura { width: 68px; height: 68px; border-radius: 23px; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; }
+  .area .ic { width: 58px; height: 58px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .area .nome { margin-top: 6px; min-height: 28px; font-size: 11.5px; line-height: 14px; font-weight: 700; text-align: center; padding: 0 2px; }
+
+  .card { margin: 0 16px 12px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+  .card .topo-card { display: flex; gap: 12px; }
+  .card .ic { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+  .card .cargo { font-weight: 900; font-size: 16px; }
+  .card .empresa { color: var(--muted); font-size: 13px; margin-top: 2px; font-weight: 600; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pill { padding: 3px 8px; border-radius: 6px; background: var(--azul-claro); color: var(--azul); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+  .card .meta { font-size: 13px; margin-top: 12px; }
+  .card .sal { color: var(--verde); font-weight: 800; font-size: 13.5px; margin-top: 4px; }
+  .card .sal.comb { color: var(--muted); font-weight: 400; font-style: italic; font-size: 13px; }
+  .card .desc { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 8px; white-space: pre-line; }
+  .acoes { display: flex; gap: 8px; margin-top: 12px; }
+  .zap { flex: 1; text-align: center; background: var(--verde); color: #fff; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 13.5px; }
+  .share { width: 48px; border: 0; border-radius: 12px; background: var(--surface2); font-size: 17px; cursor: pointer; }
+
+  .sug { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 6px; overflow: hidden; }
+  .sug button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef3fb; background: #fff; padding: 9px 12px; font-family: inherit; cursor: pointer; color: inherit; }
+  .sug button:last-child { border-bottom: 0; }
+  .sug .si { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex: none; }
+  .sug .tx { flex: 1; min-width: 0; }
+  .sug .n { display: block; font-size: 14px; font-weight: 800; }
+  .sug .s { display: block; font-size: 12px; color: var(--muted); }
+  .sug .seta { font-size: 20px; color: var(--muted); }
+  .barra-area { display: flex; align-items: center; border-radius: 20px; padding: 10px; color: #fff; margin-bottom: 12px; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+  .barra-area .ic { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none; }
+  .barra-area .t { flex: 1; margin-left: 12px; font-size: 20px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra-area button { background: #fff; border: 0; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .denunciar { display: block; margin: 10px 0 0 auto; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .aviso { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 20px; }
+
+  .rodape { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: flex; gap: 10px; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+  .rodape a { flex: 1; text-align: center; padding: 12px 4px; border-radius: 12px; background: var(--surface2); color: var(--azul); font-size: 13px; font-weight: 800; }
+  .rodape a.principal { background: var(--azul); color: #fff; }
+
+  /* ===== Efeito 3D ===== */
+  .area .ic { position: relative; overflow: hidden; box-shadow: 0 4px 0 rgba(15,31,61,.25), 0 9px 10px rgba(15,31,61,.15); transition: transform .12s ease, box-shadow .12s ease; }
+  .area .ic::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: rgba(255,255,255,.18); pointer-events: none; }
+  .area:hover .ic { transform: translateY(-2px); }
+  .area:active .ic { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15,31,61,.25), 0 3px 4px rgba(15,31,61,.12); }
+  .card .ic { position: relative; overflow: hidden; box-shadow: 0 3px 0 rgba(15,31,61,.22); }
+  .card .ic::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: rgba(255,255,255,.18); }
+  .zap { box-shadow: 0 4px 0 #15803d; transition: transform .1s ease, box-shadow .1s ease; }
+  .zap:active { transform: translateY(3px); box-shadow: 0 1px 0 #15803d; }
+  .share { box-shadow: 0 4px 0 #bfcdee; border: 1px solid #d3def5; transition: transform .1s ease, box-shadow .1s ease; }
+  .share:active { transform: translateY(3px); box-shadow: 0 1px 0 #bfcdee; }
+  .rodape a { background: linear-gradient(to bottom, #f3f7ff, #e2eaff); border: 1px solid #d3def5; box-shadow: 0 4px 0 #bfcdee, 0 6px 10px rgba(29,78,216,.12); transition: transform .1s ease, box-shadow .1s ease; }
+  .rodape a.principal { background: linear-gradient(to bottom, #2563eb, #1d4ed8); border-color: #1d4ed8; box-shadow: 0 4px 0 #1e3a8a, 0 6px 10px rgba(29,78,216,.25); }
+  .rodape a:active { transform: translateY(3px); box-shadow: 0 1px 0 #bfcdee; }
+  .rodape a.principal:active { box-shadow: 0 1px 0 #1e3a8a; }
+  .barra-area button { box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .barra-area button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+  .barra-area .ic { box-shadow: inset 0 2px 0 rgba(255,255,255,.3); }
+  .busca { box-shadow: inset 0 2px 3px rgba(15,31,61,.06), 0 2px 0 #dbe5f5; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topo fixo" id="topo">
+    <div class="topo-faixa">
+      <a href="/" aria-label="Voltar">←</a>
+      <b>Vagas de emprego</b>
+    </div>
+    <div class="carrossel" id="carrossel" style="display:none">
+      <div class="pista" id="pista"></div>
+      <div class="pontos" id="pontos"></div>
+    </div>
+    <!-- banner + busca ficam fixos no topo; as áreas passam por baixo -->
+    <div class="bloco bloco-fixo">
+      <div id="barraArea" class="barra-area" style="display:none"></div>
+      <div class="busca">
+        <span>🔍</span>
+        <input id="busca" type="text" placeholder="Buscar vaga, empresa, bairro..." autocomplete="off">
+        <button id="limpar" type="button" aria-label="Limpar" style="display:none">✕</button>
+      </div>
+      <div id="sug" class="sug" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="bloco" style="padding-top:0">
+    <div id="gradeBloco">
+      <div class="rotulo">Áreas</div>
+      <div class="grade" id="grade"></div>
+    </div>
+    <div class="rotulo" id="tituloLista" style="display:none"></div>
+  </div>
+  <div id="lista"><div class="aviso">Carregando...</div></div>
+</div>
+
+<div class="rodape">
+  <a href="/">🏠 Início</a>
+  <a href="/minhas-vagas.html">📋 Minhas vagas</a>
+  <a class="principal" href="/anunciar-vaga.html">+ Anunciar vaga</a>
+</div>
+
+<script>
+const AREAS = {
+  'Construção': ['🧱', '#ea580c'],
+  'Comércio e Vendas': ['🛍️', '#db2777'],
+  'Alimentação': ['🍽️', '#dc2626'],
+  'Domésticos e Cuidados': ['🏠', '#0d9488'],
+  'Logística e Transporte': ['🚚', '#2563eb'],
+  'Indústria e Produção': ['🏭', '#475569'],
+  'Administrativo': ['💼', '#7c3aed'],
+  'Beleza e Estética': ['💅', '#c026d3'],
+  'Saúde': ['🩺', '#16a34a'],
+  'Educação': ['📚', '#ca8a04'],
+  'Rural e Agropecuária': ['🌾', '#65a30d'],
+  'Segurança e Limpeza': ['🛡️', '#0891b2'],
+  'Outros': ['➕', '#64748b'],
+};
+const TODAS = ['📋', '#1d4ed8'];
+const LINK_VAGA = location.origin + "/vaga.html?id=";
+
+const PALAVRAS = {
+  'Construção': ['pedreiro','servente','obra','reforma','pintor','eletricista','encanador','carpinteiro','armador','mestre de obras','ajudante de obra','azulejista','gesseiro','serralheiro','soldador'],
+  'Comércio e Vendas': ['vendedor','vendedora','balconista','caixa','atendente','loja','repositor','estoquista','promotor','vendas','representante','operador de caixa'],
+  'Alimentação': ['cozinheiro','cozinheira','garcom','garconete','chapeiro','padeiro','confeiteiro','pizzaiolo','auxiliar de cozinha','lanchonete','restaurante','bar','churrasqueiro','copeira','salgadeira'],
+  'Domésticos e Cuidados': ['domestica','diarista','faxineira','baba','cuidador','cuidadora','acompanhante','idoso','casa','passadeira','caseiro','jardineiro'],
+  'Logística e Transporte': ['motorista','entregador','motoboy','caminhao','carga','descarga','ajudante','conferente','almoxarife','frete','cnh','carregador'],
+  'Indústria e Produção': ['operador','fabrica','producao','auxiliar de producao','fundicao','maquina','montador','industria','torneiro','mecanico','costureira','metalurgica'],
+  'Administrativo': ['auxiliar administrativo','recepcionista','secretaria','escritorio','financeiro','contabil','rh','recursos humanos','assistente','faturamento','telefonista','administrativo'],
+  'Beleza e Estética': ['cabeleireiro','cabeleireira','manicure','barbeiro','esteticista','maquiadora','salao','designer de sobrancelha','depiladora'],
+  'Saúde': ['enfermeiro','enfermeira','tecnico de enfermagem','farmacia','balconista de farmacia','dentista','auxiliar de saude','fisioterapeuta','clinica','hospital','cuidador'],
+  'Educação': ['professor','professora','monitor','escola','creche','auxiliar de classe','estagio','pedagogo','reforco'],
+  'Rural e Agropecuária': ['fazenda','roca','campo','tratorista','retireiro','ordenha','gado','lavoura','colheita','cafe','vaqueiro','caseiro'],
+  'Segurança e Limpeza': ['vigia','vigilante','porteiro','seguranca','zelador','limpeza','auxiliar de limpeza','faxineiro','servicos gerais'],
+};
+function semAcento(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function areasDaBusca(texto) {
+  const q = semAcento(texto);
+  if (q.length < 2) return [];
+  const r = [];
+  for (const a of Object.keys(AREAS)) {
+    if (semAcento(a).includes(q)) { r.push({ area: a, motivo: null }); continue; }
+    const b = (PALAVRAS[a] || []).find(p => p.startsWith(q) || (q.length >= 3 && p.includes(q)));
+    if (b) r.push({ area: a, motivo: b });
+  }
+  return r;
+}
+function filtrarVagas(lista, texto) {
+  const q = semAcento(texto);
+  if (!q) return lista;
+  const palavras = q.split(/\s+/).filter(Boolean);
+  const ligadas = new Set(areasDaBusca(texto).map(a => a.area));
+  const diretas = [], daArea = [];
+  for (const v of lista) {
+    const tudo = semAcento([v.cargo, v.empresa_nome, v.descricao, v.area, v.bairro, v.tipo_contrato, v.salario].join(' '));
+    if (palavras.every(p => tudo.includes(p))) diretas.push(v);
+    else if (ligadas.has(v.area)) daArea.push(v);
+  }
+  return [...diretas, ...daArea];
+}
+
+const $ = id => document.getElementById(id);
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+function visual(a) { return AREAS[a] || AREAS.Outros; }
+
+let modo = null;      // null = tela inicial | 'Todas' | nome da área
+let timer = null;
+
+
+
+function visualModo() { return modo === 'Todas' ? TODAS : visual(modo); }
+
+function renderGrade() {
+  const itens = ['Todas', ...Object.keys(AREAS)];
+  $('grade').innerHTML = itens.map(n => {
+    const [emoji, cor] = n === 'Todas' ? TODAS : visual(n);
+    return `<button class="area" data-n="${esc(n)}">
+      <span class="moldura"><span class="ic" style="background:${cor}">${emoji}</span></span>
+      <span class="nome">${esc(n)}</span>
+    </button>`;
+  }).join('');
+  $('grade').querySelectorAll('.area').forEach(b => b.addEventListener('click', () => abrir(b.dataset.n)));
+}
+
+function aplicarModo() {
+  const texto = $('busca').value.trim();
+  const barra = $('barraArea');
+  const titulo = $('tituloLista');
+  
+  // Na tela inicial das vagas o banner e a busca ficam fixos; dentro de uma área rolam junto
+  $('topo').classList.toggle('fixo', !modo);
+  $('topo').classList.toggle('em-area', !!modo);
+  $('gradeBloco').style.display = (modo || texto) ? 'none' : '';
+  $('limpar').style.display = (modo || texto) ? '' : 'none';
+  if (modo) {
+    const [emoji, cor] = visualModo();
+    $('app').style.background = cor + '1F';
+    barra.style.display = '';
+    barra.style.background = cor;
+    barra.innerHTML = `<div class="ic">${emoji}</div><div class="t">${modo === 'Todas' ? 'Todas as vagas' : esc(modo)}</div><button type="button" id="btnVoltar" style="color:${cor}">← Voltar</button>`;
+    $('btnVoltar').addEventListener('click', voltar);
+    titulo.style.display = '';
+    titulo.style.color = cor;
+    titulo.textContent = modo === 'Todas' ? 'Vagas abertas' : 'Vagas em ' + modo;
+  } else {
+    $('app').style.background = '';
+    barra.style.display = 'none';
+    titulo.style.color = '';
+    titulo.style.display = texto ? '' : 'none';
+    titulo.textContent = 'Resultados';
+  }
+}
+
+function abrir(n) {
+  modo = n;
+  $('busca').value = '';
+  aplicarModo();
+  carregar();
+  window.scrollTo(0, 0);
+  history.pushState({ area: n }, '');
+}
+function voltar() {
+  modo = null;
+  $('busca').value = '';
+  aplicarModo();
+  carregar();
+  window.scrollTo(0, 0);
+}
+// Botão voltar do navegador: dentro de uma área, volta pra grade
+window.addEventListener('popstate', () => { if (modo) voltar(); });
+
+let TODAS_VAGAS = null;
+async function buscarTodas() {
+  const r = await fetch('/vagas-api/vagas');
+  if (!r.ok) throw new Error();
+  TODAS_VAGAS = await r.json();
+}
+
+function mostrarSugestoes() {
+  const s = $('sug');
+  const texto = $('busca').value;
+  if (modo || !TODAS_VAGAS || texto.trim().length < 2) { s.style.display = 'none'; s.innerHTML = ''; return; }
+  const itens = areasDaBusca(texto)
+    .map(a => ({ ...a, total: TODAS_VAGAS.filter(v => v.area === a.area).length }))
+    .filter(a => a.total > 0).slice(0, 4);
+  if (!itens.length) { s.style.display = 'none'; s.innerHTML = ''; return; }
+  s.innerHTML = itens.map(a => {
+    const [emoji, cor] = visual(a.area);
+    return `<button type="button" data-a="${esc(a.area)}"><span class="si" style="background:${cor}">${emoji}</span><span class="tx"><span class="n">${esc(a.area)}</span><span class="s">${a.motivo ? 'Achei "' + esc(a.motivo) + '" · ' : 'Área · '}${a.total} ${a.total === 1 ? 'vaga' : 'vagas'}</span></span><span class="seta">›</span></button>`;
+  }).join('');
+  s.style.display = '';
+  s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => abrir(b.dataset.a)));
+}
+
+async function carregar() {
+  const lista = $('lista');
+  const texto = $('busca').value.normalize('NFC').trim();
+  mostrarSugestoes();
+  if (!modo && !texto) { lista.innerHTML = ''; return; }
+  try {
+    if (!TODAS_VAGAS) { lista.innerHTML = '<div class="aviso">Carregando...</div>'; await buscarTodas(); mostrarSugestoes(); }
+    const base = modo && modo !== 'Todas' ? TODAS_VAGAS.filter(v => v.area === modo) : TODAS_VAGAS;
+    const vagas = filtrarVagas(base, texto);
+    if (!vagas.length) { lista.innerHTML = '<div class="aviso">Nenhuma vaga encontrada por aqui ainda.</div>'; return; }
+    lista.innerHTML = vagas.map(v => {
+      const [emoji, cor] = visual(v.area);
+      const msg = encodeURIComponent(`Olá! Vi a vaga de ${v.cargo} na ${v.empresa_nome} pelo DivinópolisTem e gostaria de saber mais.`);
+      const fone = String(v.whatsapp || '').replace(/\D/g, '');
+      return `<div class="card">
+        <div class="topo-card">
+          <div class="ic" style="background:${cor}">${emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div class="cargo">${esc(v.cargo)}</div>
+            <div class="empresa">${esc(v.empresa_nome)}</div>
+            <div class="pills">
+              <span class="pill">${esc(v.area)}</span>
+              ${v.tipo_contrato ? `<span class="pill">${esc(v.tipo_contrato)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="meta">📍 ${esc(v.bairro)}</div>
+        <div class="sal ${v.salario ? '' : 'comb'}">💰 ${v.salario ? esc(v.salario) : 'Salário a combinar'}</div>
+        ${v.descricao ? `<div class="desc">${esc(v.descricao)}</div>` : ''}
+        <div class="acoes">
+          <a class="zap" href="https://wa.me/55${fone}?text=${msg}" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+          <button class="share" type="button" data-id="${v.id}" data-txt="${esc('Vaga de ' + v.cargo + ' na ' + v.empresa_nome + ', em ' + v.bairro + ' — DivinópolisTem')}">📤</button>
+        </div>
+        <button class="denunciar" type="button" data-id="${v.id}">🚩 Denunciar</button>
+      </div>`;
+    }).join('');
+    lista.querySelectorAll('.denunciar').forEach(b => b.addEventListener('click', async () => {
+      const motivo = prompt('Qual o problema com essa vaga? (ex: golpe, vaga falsa, conteúdo impróprio)');
+      if (motivo === null) return;
+      try {
+        const r = await fetch('/vagas-api/vagas/' + b.dataset.id + '/denunciar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ motivo: motivo.trim() || 'Sem motivo informado' })
+        });
+        if (!r.ok) throw new Error();
+        alert('Obrigado! Recebemos sua denúncia e vamos analisar essa vaga.');
+      } catch (e) { alert('Não foi possível enviar a denúncia. Tenta de novo.'); }
+    }));
+    lista.querySelectorAll('.share').forEach(b => b.addEventListener('click', async () => {
+      const url = LINK_VAGA + b.dataset.id;
+      try {
+        if (navigator.share) await navigator.share({ text: b.dataset.txt, url });
+        else { await navigator.clipboard.writeText(b.dataset.txt + '\n' + url); alert('Link copiado!'); }
+      } catch (e) {}
+    }));
+  } catch (e) {
+    lista.innerHTML = '<div class="aviso">Não foi possível carregar as vagas. Tenta recarregar a página.</div>';
+  }
+}
+
+$('busca').addEventListener('input', () => {
+  aplicarModo();
+  clearTimeout(timer);
+  timer = setTimeout(carregar, 150);
+});
+$('limpar').addEventListener('click', voltar);
+
+// Carrossel com os mesmos anúncios da tela inicial
+(async () => {
+  try {
+    const resp = await fetch('/anuncios');
+    const anuncios = await resp.json();
+    if (!resp.ok || !Array.isArray(anuncios) || !anuncios.length) return;
+    for (let i = anuncios.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = anuncios[i]; anuncios[i] = anuncios[j]; anuncios[j] = t; }
+    const pista = $('pista'), pontosEl = $('pontos');
+    anuncios.forEach(a => {
+      let destino = a.link;
+      if (!destino) {
+        let n = String(a.whatsapp || '').replace(/\D/g, '');
+        if (!n) return;
+        if (!n.startsWith('55')) n = '55' + n;
+        destino = 'https://wa.me/' + n;
+      }
+      if (!/^https?:\/\//i.test(destino)) return;
+      const link = document.createElement('a');
+      link.className = 'slide'; link.href = destino; link.target = '_blank'; link.rel = 'noopener sponsored';
+      const img = document.createElement('img'); img.src = a.imagem_url; img.alt = 'Anúncio';
+      link.appendChild(img); pista.appendChild(link);
+    });
+    const total = pista.children.length;
+    if (!total) return;
+    $('carrossel').style.display = '';
+    if (total < 2) return;
+    pontosEl.innerHTML = '<span></span>'.repeat(total);
+    const pontos = pontosEl.querySelectorAll('span');
+    let atual = 0, pausado = false;
+    const marcar = () => pontos.forEach((p, i) => p.classList.toggle('ativo', i === atual));
+    const ir = i => { atual = i; pista.scrollTo({ left: pista.clientWidth * i, behavior: 'smooth' }); marcar(); };
+    marcar();
+    let t = null;
+    pista.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { atual = Math.round(pista.scrollLeft / pista.clientWidth); marcar(); }, 80); });
+    pista.addEventListener('touchstart', () => pausado = true, { passive: true });
+    pista.addEventListener('touchend', () => setTimeout(() => pausado = false, 2000));
+    pista.addEventListener('mouseenter', () => pausado = true);
+    pista.addEventListener('mouseleave', () => pausado = false);
+    pontos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    setInterval(() => { if (!pausado && !document.hidden) ir((atual + 1) % total); }, 4000);
+  } catch (e) {}
+})();
+
+renderGrade();
+aplicarModo();
+buscarTodas().catch(() => {}); // já deixa as vagas carregadas
+carregar();
+</script>
+</body>
+</html>

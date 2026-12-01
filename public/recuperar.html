@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Recuperar meu cadastro — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<header class="hero" style="padding-bottom:8px;">
+  <div class="hero-top">
+    <a href="/" class="pin-badge" style="text-decoration:none;">←</a>
+    <div>
+      <div class="brand-name">Recuperar meu cadastro</div>
+      <div class="brand-tag">Perdeu o acesso pra editar? Resolve aqui</div>
+    </div>
+  </div>
+</header>
+
+<div class="form-wrap" id="areaConteudo">
+  <div class="field">
+    <label>Nome do seu negócio</label>
+    <input type="text" id="buscaNome" placeholder="Ex: Ateliê da Sandra">
+  </div>
+  <button type="button" class="submit-btn" id="btnBuscar">Buscar</button>
+  <div class="form-note">Precisa bater com o nome usado no cadastro — não precisa ser exato.</div>
+
+  <div id="resultados" style="margin-top:20px;"></div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+
+// ---------- Firebase (verificação de telefone) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyBSAHBDH2qBN27t5_Yi2hGrOOVZ8qU4KZ4",
+  authDomain: "claudiotem-c8cc2.firebaseapp.com",
+  projectId: "claudiotem-c8cc2",
+  storageBucket: "claudiotem-c8cc2.firebasestorage.app",
+  messagingSenderId: "227716433819",
+  appId: "1:227716433819:web:c05bb100d98d6b33a5433e",
+};
+firebase.initializeApp(firebaseConfig);
+
+let recaptchaVerifier = null;
+function getRecaptcha() {
+  if (!recaptchaVerifier) {
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+  }
+  return recaptchaVerifier;
+}
+
+function paraE164(numero) {
+  const soDigitos = numero.replace(/\D/g, '');
+  return `+55${soDigitos}`;
+}
+
+async function verificarTelefone(numeroWhatsapp) {
+  try {
+    const confirmationResult = await firebase.auth().signInWithPhoneNumber(paraE164(numeroWhatsapp), getRecaptcha());
+    const codigo = prompt('Enviamos um código por SMS para ' + numeroWhatsapp + '.\n\nDigite o código de 6 dígitos:');
+    if (!codigo) return false;
+    await confirmationResult.confirm(codigo.trim());
+    return true;
+  } catch (err) {
+    if (err.code === 'auth/invalid-verification-code') {
+      alert('Código incorreto. Tenta de novo.');
+    } else if (err.code === 'auth/too-many-requests') {
+      alert('Muitas tentativas com esse número. Espera um pouco e tenta de novo.');
+    } else {
+      alert('Não foi possível verificar o número. Confere se está certo e tenta de novo.');
+    }
+    return false;
+  }
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem('divinopolistem_device_id');
+  if (!id) {
+    id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('divinopolistem_device_id', id);
+  }
+  return id;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+async function buscar() {
+  const nome = document.getElementById('buscaNome').value.trim();
+  const resultados = document.getElementById('resultados');
+  if (!nome) {
+    alert('Digite o nome do negócio.');
+    return;
+  }
+
+  resultados.innerHTML = '<div class="loading-state">Buscando...</div>';
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/buscar-por-nome?nome=${encodeURIComponent(nome)}`);
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Erro na busca');
+
+    if (dados.length === 0) {
+      resultados.innerHTML = '<div class="form-note">Nenhum cadastro encontrado com esse nome.</div>';
+      return;
+    }
+
+    resultados.innerHTML = dados.map(p => `
+      <div class="card" style="cursor:pointer; margin-bottom:10px;" data-id="${p.id}" data-nome="${escapeHtml(p.nome)}">
+        <div class="card-body">
+          <div class="card-name">${escapeHtml(p.nome)}</div>
+          <div class="card-meta">
+            <span class="card-tag">${escapeHtml(p.categoria)}</span>
+            <span class="card-bairro">${escapeHtml(p.bairro)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    resultados.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => mostrarVerificacao(card.dataset.id, card.dataset.nome));
+    });
+  } catch (e) {
+    resultados.innerHTML = `<div class="form-note">${e.message}</div>`;
+  }
+}
+
+function mostrarVerificacao(id, nome) {
+  const resultados = document.getElementById('resultados');
+  resultados.innerHTML = `
+    <div class="field" style="margin-top:10px;">
+      <label>Confirma o WhatsApp usado no cadastro de "${nome}"</label>
+      <input type="tel" id="whatsappVerificar" placeholder="37999999999">
+    </div>
+    <button type="button" class="submit-btn" id="btnVerificar">Verificar e recuperar acesso</button>
+    <div id="recaptcha-container"></div>
+    <div id="statusRecuperacao" class="form-note"></div>
+  `;
+
+  document.getElementById('btnVerificar').addEventListener('click', async () => {
+    const btn = document.getElementById('btnVerificar');
+    const whatsapp = document.getElementById('whatsappVerificar').value.replace(/\D/g, '');
+    if (whatsapp.length < 10) {
+      alert('Digite um WhatsApp válido, com DDD.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando SMS...';
+    const verificado = await verificarTelefone(whatsapp);
+    if (!verificado) {
+      btn.disabled = false;
+      btn.textContent = 'Verificar e recuperar acesso';
+      return;
+    }
+
+    btn.textContent = 'Recuperando acesso...';
+    try {
+      const resp = await fetch(`${API_BASE}/prestadores/${id}/reivindicar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ whatsapp, device_id: getDeviceId() }),
+      });
+      const dados = await resp.json();
+      if (!resp.ok) throw new Error(dados.erro || 'Erro ao recuperar acesso');
+
+      document.getElementById('statusRecuperacao').innerHTML =
+        '<span style="color:#6fcf97;">✅ Acesso recuperado! Redirecionando...</span>';
+      setTimeout(() => { window.location.href = `/editar.html?id=${id}`; }, 1200);
+    } catch (e) {
+      alert('Não foi possível recuperar o acesso: ' + e.message);
+      btn.disabled = false;
+      btn.textContent = 'Verificar e recuperar acesso';
+    }
+  });
+}
+
+document.getElementById('btnBuscar').addEventListener('click', buscar);
+</script>
+</body>
+</html>

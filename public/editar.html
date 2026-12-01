@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Editar cadastro — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .assinatura-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+  .assinatura-box .badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    margin-bottom: 8px; display: block;
+  }
+  .badge-ativo { color: var(--success); }
+  .badge-trial { color: var(--spotlight); }
+  .badge-vencido { color: var(--coral); }
+  .assinatura-box h3 { font-size: 17px; margin: 0 0 6px; }
+  .assinatura-box p { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+  .btn-mp {
+    display: inline-block; background: var(--spotlight); color: #1a0f14;
+    font-weight: 700; font-size: 13.5px; padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer;
+  }
+  .zona-perigo { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .zona-perigo h4 { color: var(--coral); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .zona-perigo p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .btn-excluir {
+    width: 100%; border: 1px solid var(--coral); color: var(--coral);
+    background: none; border-radius: 12px; padding: 13px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" style="padding-bottom:8px;">
+  <div class="hero-top">
+    <a href="#" id="voltarLink" class="pin-badge" style="text-decoration:none;">←</a>
+    <div>
+      <div class="brand-name">Editar cadastro</div>
+      <div class="brand-tag" id="nomeAtual">Carregando...</div>
+    </div>
+  </div>
+</header>
+
+<div id="conteudo" class="form-wrap">
+  <div class="loading-state">Carregando...</div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+
+const CATEGORIAS = [
+  'Clínica','Contabilidade','Funilaria e Lanternagem','Lanchonete',
+  'Lava Jato','Martelinho de Ouro','Oficina Mecânica','Restaurante',
+  'Saúde','Supermercado','Barbeiro','Cabeleireiro','Chaveiro',
+  'Confeitaria','Costureira','Depósito de Gás','Diarista','Eletricista','Encanador','Engenheiro',
+  'Estúdio de Beleza','Fotógrafo','Frete e Mudança','Jardineiro',
+  'Manicure','Marceneiro','Mecânico','Pedreiro','Personal Trainer',
+  'Pintor','Professor Particular','Refrigeração','Serralheria','Táxi',
+  'Técnico de Informática','Tecnologia','Transporte','Uber','Outro',
+];
+
+function getDeviceId() {
+  return localStorage.getItem('divinopolistem_device_id');
+}
+
+let categoriaEscolhida = null;
+let outraCategoriaValorInicial = '';
+let fotoUrlAtual = null;
+let prestadorAtual = null;
+
+async function carregar() {
+  const el = document.getElementById('conteudo');
+  const meuDeviceId = getDeviceId();
+
+  if (!id || !meuDeviceId) {
+    el.innerHTML = '<div class="error-state">Não conseguimos identificar seu cadastro nesse navegador.</div>';
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/${id}`);
+    if (!resp.ok) throw new Error('não encontrado');
+    const p = await resp.json();
+
+    if (p.device_id !== meuDeviceId) {
+      el.innerHTML = '<div class="error-state">Esse cadastro não pertence a este navegador, então não é possível editar.</div>';
+      return;
+    }
+
+    prestadorAtual = p;
+    // Se a categoria salva não é uma das fixas, é porque foi digitada como
+    // "Outro" — trata como Outro selecionado, com o texto já preenchido.
+    const ehCategoriaFixa = CATEGORIAS.includes(p.categoria) && p.categoria !== 'Outro';
+    categoriaEscolhida = ehCategoriaFixa ? p.categoria : 'Outro';
+    outraCategoriaValorInicial = ehCategoriaFixa ? '' : p.categoria;
+    fotoUrlAtual = p.foto_url;
+    document.getElementById('nomeAtual').textContent = p.nome;
+    document.getElementById('voltarLink').href = `/perfil.html?id=${id}`;
+
+    const statusResp = await fetch(`${API_BASE}/prestadores/${id}/assinatura`);
+    const status = statusResp.ok ? await statusResp.json() : null;
+
+    el.innerHTML = montarFormulario(p, status);
+    ligarEventos();
+    carregarBotaoAnuncio();
+  } catch (e) {
+    el.innerHTML = '<div class="error-state">Não foi possível carregar esse cadastro.</div>';
+  }
+}
+
+function montarBoxAssinatura(status) {
+  if (!status) return '';
+  const dias = status.assinatura_vence_em
+    ? Math.max(0, Math.ceil((new Date(status.assinatura_vence_em) - new Date()) / 86400000))
+    : 0;
+
+  if (status.assinatura_status === 'ativo') {
+    return `
+      <div class="assinatura-box">
+        <span class="badge badge-ativo">✓ Assinatura ativa</span>
+        <h3>Seu cadastro está visível</h3>
+        <p>Renova automaticamente em ${dias} dia${dias === 1 ? '' : 's'}.</p>
+      </div>`;
+  }
+  if (status.assinatura_status === 'trial') {
+    return `
+      <div class="assinatura-box">
+        <span class="badge badge-trial">Período de teste</span>
+        <h3>${dias} dia${dias === 1 ? '' : 's'} restante${dias === 1 ? '' : 's'} de teste grátis</h3>
+        <p>Depois disso, assine por R$ 5,90/mês pra continuar aparecendo na busca.</p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Seu e-mail (usado só pelo Mercado Pago, pra processar o pagamento)</label>
+          <input type="email" id="emailAssinatura" placeholder="seuemail@exemplo.com">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Seu CPF (exigido pelo Mercado Pago pra processar o pagamento)</label>
+          <input type="text" id="cpfAssinatura" placeholder="000.000.000-00" maxlength="14">
+        </div>
+        <button type="button" class="btn-mp" id="btnAssinar">Assinar por R$ 5,90/mês</button>
+      </div>`;
+  }
+  return `
+    <div class="assinatura-box">
+      <span class="badge badge-vencido">Assinatura vencida</span>
+      <h3>Seu cadastro está oculto da busca</h3>
+      <p>Assine por R$ 5,90/mês pra voltar a aparecer pros clientes.</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Seu e-mail (usado só pelo Mercado Pago, pra processar o pagamento)</label>
+        <input type="email" id="emailAssinatura" placeholder="seuemail@exemplo.com">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Seu CPF (exigido pelo Mercado Pago pra processar o pagamento)</label>
+        <input type="text" id="cpfAssinatura" placeholder="000.000.000-00" maxlength="14">
+      </div>
+      <button type="button" class="btn-mp" id="btnAssinar">Assinar por R$ 5,90/mês</button>
+    </div>`;
+}
+
+function montarFormulario(p, status) {
+  return `
+    ${montarBoxAssinatura(status)}
+
+    <div class="field">
+      <label>Foto do perfil</label>
+      <div class="photo-drop ${p.foto_url ? 'has-image' : ''}" id="photoDrop">
+        ${p.foto_url ? `<img src="${p.foto_url}" alt="">` : '<span>Toque pra escolher uma foto</span>'}
+        <input type="file" id="fotoInput" accept="image/*">
+      </div>
+      ${p.foto_url ? '<button type="button" id="btnRemoverFoto" class="btn-remover-foto">✕ Remover foto</button>' : ''}
+    </div>
+
+    <div class="field">
+      <label>Galeria de fotos (<span id="contadorGaleria">${(p.galeria || []).length}</span>/<span id="maxGaleria">6</span>)</label>
+      <div id="galeriaContainer" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <div class="field">
+      <label>Nome do negócio *</label>
+      <input type="text" id="nome" value="${p.nome}">
+    </div>
+
+    <div class="field">
+      <label>Categoria *</label>
+      <div class="chip-picker" id="chipsCategoria"></div>
+    </div>
+
+    <div class="field" id="campoOutraCategoria" style="display:${categoriaEscolhida === 'Outro' ? 'block' : 'none'};">
+      <label>Qual categoria? *</label>
+      <input type="text" id="outraCategoria" placeholder="Ex: Salgados, Doces, Roupas..." value="${outraCategoriaValorInicial}">
+    </div>
+
+    <div class="field">
+      <label>Bairro *</label>
+      <input type="text" id="bairro" value="${p.bairro}">
+    </div>
+
+    <div class="field">
+      <label>WhatsApp (com DDD) *</label>
+      <input type="tel" id="whatsapp" value="${p.whatsapp}">
+      <div style="font-size:12px; color:var(--muted); margin-top:6px;">Se você trocar o número, vamos enviar um SMS pro número novo pra confirmar antes de salvar.</div>
+    </div>
+
+    <div class="field">
+      <label>Horário de funcionamento</label>
+      <input type="text" id="horario" value="${p.horario_funcionamento || ''}">
+    </div>
+
+    <div class="field">
+      <label>Descrição</label>
+      <textarea id="descricao">${p.descricao || ''}</textarea>
+    </div>
+
+    <div class="field">
+      <label>Instagram (opcional)</label>
+      <input type="text" id="instagram" value="${p.instagram_url || ''}">
+    </div>
+    <div class="field">
+      <label>YouTube (opcional)</label>
+      <input type="text" id="youtube" value="${p.youtube_url || ''}">
+    </div>
+    <div class="field">
+      <label>TikTok (opcional)</label>
+      <input type="text" id="tiktok" value="${p.tiktok_url || ''}">
+    </div>
+    <div class="field">
+      <label>Site (opcional)</label>
+      <input type="text" id="site" value="${p.site_url || ''}">
+    </div>
+
+    <div id="blocoAnuncio"></div>
+
+    <button type="button" class="submit-btn" id="btnSalvar">Salvar alterações</button>
+
+    <div class="zona-perigo">
+      <h4>Zona de perigo</h4>
+      <p>Excluir remove permanentemente seu cadastro e fotos do DivinópolisTem.</p>
+      <button type="button" class="btn-excluir" id="btnExcluir">Excluir meu cadastro</button>
+    </div>
+  `;
+}
+
+function renderChipsCategoria() {
+  const el = document.getElementById('chipsCategoria');
+  el.innerHTML = CATEGORIAS.map(c => `
+    <button type="button" class="chip ${categoriaEscolhida === c ? 'active' : ''}" data-cat="${c}">${c}</button>
+  `).join('');
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      categoriaEscolhida = btn.dataset.cat;
+      renderChipsCategoria();
+      if (typeof renderGaleria === 'function' && prestadorAtual) renderGaleria();
+      const campo = document.getElementById('campoOutraCategoria');
+      if (campo) {
+        campo.style.display = categoriaEscolhida === 'Outro' ? 'block' : 'none';
+        if (categoriaEscolhida === 'Outro') document.getElementById('outraCategoria')?.focus();
+      }
+    });
+  });
+}
+
+async function subirFoto(file) {
+  const formData = new FormData();
+  formData.append('foto', file);
+  const resp = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData });
+  if (!resp.ok) throw new Error('Erro ao enviar foto');
+  const dados = await resp.json();
+  return dados.url;
+}
+
+// Apaga a imagem de verdade no Cloudinary (não só a referência no cadastro).
+// Roda "silenciosamente" — se falhar, não trava a ação do usuário, só fica
+// uma foto órfã no Cloudinary (mais chato que grave).
+async function excluirImagem(url) {
+  if (!url) return;
+  try {
+    await fetch(`${API_BASE}/upload/excluir`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+  } catch {
+    // silencioso de propósito
+  }
+}
+
+async function handleFotoChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const fotoAntiga = fotoUrlAtual;
+    fotoUrlAtual = await subirFoto(file);
+    const drop = document.getElementById('photoDrop');
+    drop.classList.add('has-image');
+    drop.innerHTML = `<img src="${fotoUrlAtual}" alt=""><input type="file" id="fotoInput" accept="image/*">`;
+    document.getElementById('fotoInput').addEventListener('change', handleFotoChange);
+    if (fotoAntiga) excluirImagem(fotoAntiga);
+  } catch {
+    alert('Não foi possível enviar a foto.');
+  }
+}
+
+// Monta os mesmos dados do prestador que já estão salvos, trocando só
+// o que precisa mudar — evita repetir esse objeto grande em três lugares
+// diferentes (adicionar foto, remover foto, salvar o resto do form).
+function dadosAtuaisParaSalvar(extra) {
+  return {
+    device_id: getDeviceId(),
+    nome: prestadorAtual.nome,
+    categoria: prestadorAtual.categoria,
+    bairro: prestadorAtual.bairro,
+    whatsapp: prestadorAtual.whatsapp,
+    descricao: prestadorAtual.descricao,
+    horario_funcionamento: prestadorAtual.horario_funcionamento,
+    instagram_url: prestadorAtual.instagram_url,
+    youtube_url: prestadorAtual.youtube_url,
+    tiktok_url: prestadorAtual.tiktok_url,
+    site_url: prestadorAtual.site_url,
+    foto_url: fotoUrlAtual,
+    galeria: prestadorAtual.galeria || [],
+    ...extra,
+  };
+}
+
+function abrirLightbox(url) {
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightboxOverlay').style.display = 'flex';
+}
+function fecharLightbox() {
+  document.getElementById('lightboxOverlay').style.display = 'none';
+}
+
+function limiteGaleriaEditar() {
+  try {
+    let c = categoriaEscolhida;
+    if (c === 'Outro') { const o = document.getElementById('outraCategoria'); c = o ? o.value : ''; }
+    c = String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return c.includes('supermercado') ? 20 : 6;
+  } catch (e) { return 6; }
+}
+function renderGaleria() {
+  const mx = document.getElementById('maxGaleria');
+  if (mx) mx.textContent = limiteGaleriaEditar();
+  const galeria = prestadorAtual.galeria || [];
+  const container = document.getElementById('galeriaContainer');
+  const contador = document.getElementById('contadorGaleria');
+  if (contador) contador.textContent = galeria.length;
+
+  let html = galeria.map(url => `
+    <div style="position:relative; width:90px; height:90px;">
+      <img src="${url}" class="galeria-thumb" data-url="${encodeURIComponent(url)}" style="width:100%; height:100%; object-fit:cover; border-radius:10px; display:block; cursor:pointer;">
+      <button type="button" class="btn-remover-galeria" data-url="${encodeURIComponent(url)}" style="position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; background:var(--coral); color:#fff; border:2px solid var(--bg); font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+  `).join('');
+
+  if (galeria.length < limiteGaleriaEditar()) {
+    html += `
+      <label for="galeriaInput" style="width:90px; height:90px; border:1.5px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--spotlight); cursor:pointer; text-align:center;">+ Adicionar</label>
+      <input type="file" id="galeriaInput" accept="image/*" style="display:none;">
+    `;
+  }
+
+  container.innerHTML = html;
+
+  const inputGaleria = document.getElementById('galeriaInput');
+  if (inputGaleria) inputGaleria.addEventListener('change', handleGaleriaChange);
+
+  container.querySelectorAll('.galeria-thumb').forEach(img => {
+    img.addEventListener('click', () => abrirLightbox(decodeURIComponent(img.dataset.url)));
+  });
+
+  container.querySelectorAll('.btn-remover-galeria').forEach(btn => {
+    btn.addEventListener('click', () => removerFotoGaleria(decodeURIComponent(btn.dataset.url)));
+  });
+}
+
+async function handleGaleriaChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const galeriaAtual = prestadorAtual.galeria || [];
+  if (galeriaAtual.length >= limiteGaleriaEditar()) {
+    alert('Você pode ter no máximo ' + limiteGaleriaEditar() + ' fotos na galeria.');
+    return;
+  }
+  try {
+    const url = await subirFoto(file);
+    const resp = await fetch(`${API_BASE}/prestadores/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dadosAtuaisParaSalvar({ galeria: [...galeriaAtual, url] })),
+    });
+    if (!resp.ok) throw new Error();
+    prestadorAtual = await resp.json();
+    renderGaleria();
+  } catch {
+    alert('Não foi possível enviar a foto.');
+  }
+}
+
+async function removerFotoGaleria(url) {
+  if (!confirm('Remover essa foto da galeria?')) return;
+  try {
+    const novaGaleria = (prestadorAtual.galeria || []).filter(u => u !== url);
+    const resp = await fetch(`${API_BASE}/prestadores/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dadosAtuaisParaSalvar({ galeria: novaGaleria })),
+    });
+    if (!resp.ok) throw new Error();
+    prestadorAtual = await resp.json();
+    excluirImagem(url);
+    renderGaleria();
+  } catch {
+    alert('Não foi possível remover a foto.');
+  }
+}
+
+function ligarEventos() {
+  renderChipsCategoria();
+  renderGaleria();
+
+  document.getElementById('fotoInput').addEventListener('change', handleFotoChange);
+
+  const btnRemoverFoto = document.getElementById('btnRemoverFoto');
+  if (btnRemoverFoto) {
+    btnRemoverFoto.addEventListener('click', async () => {
+      if (!confirm('Remover sua foto de perfil?')) return;
+      const fotoAntiga = fotoUrlAtual;
+      btnRemoverFoto.disabled = true;
+      btnRemoverFoto.textContent = 'Removendo...';
+      try {
+        const resp = await fetch(`${API_BASE}/prestadores/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            device_id: getDeviceId(),
+            nome: prestadorAtual.nome,
+            categoria: prestadorAtual.categoria,
+            bairro: prestadorAtual.bairro,
+            whatsapp: prestadorAtual.whatsapp,
+            descricao: prestadorAtual.descricao,
+            horario_funcionamento: prestadorAtual.horario_funcionamento,
+            instagram_url: prestadorAtual.instagram_url,
+            youtube_url: prestadorAtual.youtube_url,
+            tiktok_url: prestadorAtual.tiktok_url,
+            site_url: prestadorAtual.site_url,
+            foto_url: null,
+            galeria: prestadorAtual.galeria || [],
+          }),
+        });
+        if (!resp.ok) throw new Error();
+        prestadorAtual = await resp.json();
+        fotoUrlAtual = null;
+
+        const drop = document.getElementById('photoDrop');
+        drop.classList.remove('has-image');
+        drop.innerHTML = '<span>Toque pra escolher uma foto</span><input type="file" id="fotoInput" accept="image/*">';
+        document.getElementById('fotoInput').addEventListener('change', handleFotoChange);
+        btnRemoverFoto.remove();
+
+        if (fotoAntiga) excluirImagem(fotoAntiga);
+      } catch {
+        alert('Não foi possível remover a foto.');
+        btnRemoverFoto.disabled = false;
+        btnRemoverFoto.textContent = '✕ Remover foto';
+      }
+    });
+  }
+
+  document.getElementById('btnSalvar').addEventListener('click', async () => {
+    const btn = document.getElementById('btnSalvar');
+    const nome = document.getElementById('nome').value.trim();
+    const bairro = document.getElementById('bairro').value.trim();
+    const whatsapp = document.getElementById('whatsapp').value.replace(/\D/g, '');
+    const categoriaFinal = categoriaEscolhida === 'Outro'
+      ? document.getElementById('outraCategoria').value.trim()
+      : categoriaEscolhida;
+
+    if (!nome || !categoriaFinal || !bairro || !whatsapp) {
+      alert('Preenche nome, categoria, bairro e WhatsApp.');
+      return;
+    }
+
+    // Número novo: antes de salvar, confirma por SMS que ele é seu.
+    const trocouNumero = soFone(whatsapp) !== soFone(prestadorAtual && prestadorAtual.whatsapp);
+    if (trocouNumero) {
+      const novo = soFone(whatsapp);
+      if (novo.length < 10 || novo.length > 11) {
+        alert('Digite o WhatsApp com DDD, só números. Ex: 37999999999');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Enviando SMS...';
+      const verificado = await verificarTelefone(novo);
+      if (!verificado) {
+        btn.disabled = false;
+        btn.textContent = 'Salvar alterações';
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+    try {
+      const resp = await fetch(`${API_BASE}/prestadores/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          device_id: getDeviceId(),
+          nome, categoria: categoriaFinal, bairro, whatsapp, whatsapp_verificado: trocouNumero,
+          descricao: document.getElementById('descricao').value.trim(),
+          horario_funcionamento: document.getElementById('horario').value.trim(),
+          foto_url: fotoUrlAtual,
+          galeria: prestadorAtual?.galeria || [],
+          instagram_url: document.getElementById('instagram').value.trim() || undefined,
+          youtube_url: document.getElementById('youtube').value.trim() || undefined,
+          tiktok_url: document.getElementById('tiktok').value.trim() || undefined,
+          site_url: document.getElementById('site').value.trim() || undefined,
+        }),
+      });
+      if (!resp.ok) {
+        const dadosErro = await resp.json().catch(() => ({}));
+        throw new Error(dadosErro.erro || 'Erro ao salvar');
+      }
+      window.location.href = `/perfil.html?id=${id}`;
+    } catch (e) {
+      alert(e && e.message && e.message !== 'Erro ao salvar' ? e.message : 'Não foi possível salvar. Tenta de novo.');
+      btn.disabled = false;
+      btn.textContent = 'Salvar alterações';
+    }
+  });
+
+  document.getElementById('btnExcluir').addEventListener('click', async () => {
+    if (!confirm('Tem certeza que quer excluir seu cadastro? Essa ação não pode ser desfeita.')) return;
+    try {
+      const resp = await fetch(`${API_BASE}/prestadores/${id}?device_id=${encodeURIComponent(getDeviceId())}`, {
+        method: 'DELETE',
+      });
+      if (!resp.ok) throw new Error('Erro ao excluir');
+      // Limpa também as fotos do Cloudinary (perfil + galeria toda)
+      if (prestadorAtual?.foto_url) excluirImagem(prestadorAtual.foto_url);
+      (prestadorAtual?.galeria || []).forEach(url => excluirImagem(url));
+      window.location.href = '/';
+    } catch {
+      alert('Não foi possível excluir.');
+    }
+  });
+
+  const btnAssinar = document.getElementById('btnAssinar');
+  if (btnAssinar) {
+    btnAssinar.addEventListener('click', async () => {
+      const emailInput = document.getElementById('emailAssinatura');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (!email || !email.includes('@')) {
+        alert('Digite um e-mail válido antes de assinar.');
+        emailInput?.focus();
+        return;
+      }
+
+      const cpfInput = document.getElementById('cpfAssinatura');
+      const cpf = cpfInput ? cpfInput.value.replace(/\D/g, '') : '';
+      if (cpf.length !== 11) {
+        alert('Digite um CPF válido antes de assinar.');
+        cpfInput?.focus();
+        return;
+      }
+
+      btnAssinar.disabled = true;
+      btnAssinar.textContent = 'Gerando Pix...';
+      try {
+        const resp = await fetch(`${API_BASE}/prestadores/${id}/assinatura-site/pagar-pix`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, cpf }),
+        });
+        const dados = await resp.json();
+        if (!resp.ok || !dados.qr_code) throw new Error(dados.erro || 'Erro ao gerar Pix');
+        mostrarQrCodeAssinatura(dados);
+      } catch (e) {
+        alert('Não foi possível gerar o Pix: ' + e.message);
+        btnAssinar.disabled = false;
+        btnAssinar.textContent = 'Assinar por R$ 5,90/mês';
+      }
+    });
+  }
+}
+
+// Troca o formulário de e-mail/CPF pelo QR code + código "copia e cola",
+// e fica checando a cada 5s se o pagamento já confirmou (o webhook do
+// Mercado Pago ativa a assinatura sozinho assim que aprovar).
+function mostrarQrCodeAssinatura(dados) {
+  const box = document.querySelector('.assinatura-box');
+  if (!box) return;
+
+  box.innerHTML = `
+    <div style="text-align:center;">
+      <div class="form-note" style="font-size:15px; margin-bottom:14px;">
+        Escaneia o QR code com o app do seu banco, ou copia o código Pix abaixo:
+      </div>
+      <img src="data:image/png;base64,${dados.qr_code_base64}" style="width:220px; height:220px; margin:0 auto; display:block; border-radius:12px; background:#fff; padding:8px;">
+      <div style="margin-top:14px; padding:10px; background:#17111d; border-radius:8px; font-size:11px; word-break:break-all;" id="codigoPixAssinatura">${dados.qr_code}</div>
+      <button type="button" class="btn-mp" style="margin-top:14px;" onclick="copiarCodigoPixAssinatura()">Copiar código Pix</button>
+      <div id="statusPixAssinatura" class="form-note" style="margin-top:16px;">Aguardando o pagamento confirmar...</div>
+    </div>
+  `;
+
+  const intervalo = setInterval(async () => {
+    try {
+      const resp = await fetch(`${API_BASE}/prestadores/${id}/assinatura`);
+      const status = await resp.json();
+      if (status.assinatura_status === 'ativo') {
+        clearInterval(intervalo);
+        box.innerHTML = `
+          <span class="badge badge-ativo">✓ Assinatura ativa</span>
+          <h3>Pagamento confirmado!</h3>
+          <p>Seu cadastro já está visível na busca de novo.</p>
+        `;
+      }
+    } catch (e) {
+      // sem conexão momentânea — tenta de novo na próxima checagem
+    }
+  }, 5000);
+}
+
+async function copiarCodigoPixAssinatura() {
+  const texto = document.getElementById('codigoPixAssinatura').textContent;
+  try {
+    await navigator.clipboard.writeText(texto);
+    document.getElementById('statusPixAssinatura').textContent = 'Código copiado! Cola no app do seu banco.';
+  } catch (e) {
+    alert('Não deu pra copiar automático. Seleciona o texto do código e copia manualmente.');
+  }
+}
+
+// ---------- Troca de número (verificação por SMS) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyBSAHBDH2qBN27t5_Yi2hGrOOVZ8qU4KZ4",
+  authDomain: "claudiotem-c8cc2.firebaseapp.com",
+  projectId: "claudiotem-c8cc2",
+  storageBucket: "claudiotem-c8cc2.firebasestorage.app",
+  messagingSenderId: "227716433819",
+  appId: "1:227716433819:web:c05bb100d98d6b33a5433e",
+};
+firebase.initializeApp(firebaseConfig);
+
+let recaptchaVerifier = null;
+function getRecaptcha() {
+  if (!recaptchaVerifier) {
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+  }
+  return recaptchaVerifier;
+}
+
+function soFone(n) {
+  let d = String(n || '').replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  return d.replace(/^0+/, '');
+}
+
+// Envia o SMS pro número novo e pede o código. true = confirmado.
+async function verificarTelefone(numero) {
+  try {
+    // Garante que não sobra login antigo de outro número no navegador.
+    try { await firebase.auth().signOut(); } catch (e) {}
+    const confirmationResult = await firebase.auth().signInWithPhoneNumber('+55' + soFone(numero), getRecaptcha());
+    const codigo = prompt('Enviamos um código por SMS para ' + numero + '.\n\nDigite o código de 6 dígitos:');
+    if (!codigo) return false;
+    await confirmationResult.confirm(codigo.trim());
+    return true;
+  } catch (err) {
+    try { if (recaptchaVerifier) { recaptchaVerifier.clear(); recaptchaVerifier = null; } } catch (e) {}
+    if (err && err.code === 'auth/invalid-verification-code') {
+      alert('Código incorreto. Tenta salvar de novo.');
+    } else if (err && err.code === 'auth/too-many-requests') {
+      alert('Muitas tentativas com esse número. Espera um pouco e tenta de novo.');
+    } else {
+      alert('Não foi possível verificar o número. Confere se está certo e tenta de novo.');
+    }
+    return false;
+  }
+}
+
+// ---------- Botão "Meu anúncio" ----------
+// Procura o anúncio ligado a este perfil (pelo WhatsApp). Se não tiver, o
+// botão simplesmente não aparece.
+async function carregarBotaoAnuncio() {
+  const bloco = document.getElementById('blocoAnuncio');
+  if (!bloco) return;
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/${id}/anuncio?device_id=${encodeURIComponent(getDeviceId())}`);
+    if (!resp.ok) return;
+    const a = await resp.json();
+    if (!a.existe || !a.link) return;
+
+    let texto = '📢 Finalizar meu anúncio';
+    if (a.situacao === 'ativo' && a.vence_em) {
+      texto = '📢 Meu anúncio (ativo até ' + new Date(a.vence_em).toLocaleDateString('pt-BR') + ')';
+    } else if (a.situacao === 'vencido') {
+      texto = '📢 Meu anúncio venceu — renovar';
+    }
+    const link = document.createElement('a');
+    link.href = a.link;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = texto;
+    link.style.cssText = 'display:block; text-align:center; text-decoration:none; background:var(--btn, #1d4ed8); color:#fff; font-weight:800; font-size:15px; padding:15px; border-radius:14px; margin:6px 0 14px;';
+    bloco.appendChild(link);
+  } catch (e) {
+    // sem conexão agora — o botão só não aparece
+  }
+}
+
+carregar();
+</script>
+<!-- O reCAPTCHA do Firebase (invisível) fica aqui — usado na troca de número -->
+<div id="recaptcha-container"></div>
+<div id="lightboxOverlay" onclick="fecharLightbox()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:1000; align-items:center; justify-content:center;">
+  <img id="lightboxImg" src="" style="max-width:92%; max-height:85%; border-radius:8px; object-fit:contain;">
+</div>
+
+</body>
+</html>

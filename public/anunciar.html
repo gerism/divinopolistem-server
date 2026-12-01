@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#1d4ed8">
+<title>Meu anúncio — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  :root {
+    --an-bg: #eef3fb;
+    --an-surface: #ffffff;
+    --an-surface2: #e8f0fe;
+    --an-line: #d3deef;
+    --an-azul: #1d4ed8;
+    --an-azul2: #2f5fe0;
+    --an-texto: #0f1f3d;
+    --an-muted: #5b6b87;
+    --an-ok: #16a34a;
+    --an-ok-bg: #e7f7ec;
+    --an-aviso: #b45309;
+    --an-aviso-bg: #fff4e0;
+    --an-erro: #dc2626;
+  }
+  html { color-scheme: only light; }
+  html, body { margin: 0; padding: 0; background: var(--an-bg) !important; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--an-texto);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .an-top {
+    background: linear-gradient(135deg, var(--an-azul), var(--an-azul2));
+    color: #fff;
+    padding: 22px 20px 54px;
+    border-radius: 0 0 28px 28px;
+  }
+  .an-top-in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .an-pin {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .an-marca { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+  .an-sub { font-size: 12.5px; opacity: 0.85; margin-top: 2px; }
+
+  .an-wrap { max-width: 560px; margin: -34px auto 0; padding: 0 16px 56px; }
+  .an-card {
+    background: var(--an-surface);
+    border: 1px solid var(--an-line);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 22px rgba(29, 78, 216, 0.08);
+  }
+  .an-titulo { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+  .an-nota { font-size: 12.5px; color: var(--an-muted); line-height: 1.5; margin: 6px 0 0; }
+
+  .an-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 700;
+    padding: 7px 12px; border-radius: 999px; margin-bottom: 14px;
+  }
+  .an-status.ok { background: var(--an-ok-bg); color: var(--an-ok); }
+  .an-status.venc { background: var(--an-aviso-bg); color: var(--an-aviso); }
+  .an-status.espera { background: var(--an-surface2); color: var(--an-azul); }
+
+  .an-preview {
+    width: 100%; aspect-ratio: 1200 / 515; border-radius: 16px; overflow: hidden;
+    background: var(--an-surface2); border: 1px solid var(--an-line);
+  }
+  .an-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .an-acoes { display: flex; gap: 10px; margin-top: 14px; }
+  .an-acoes .an-btn { flex: 1; }
+  .an-btn {
+    display: block; width: 100%; box-sizing: border-box;
+    border: none; border-radius: 14px; padding: 14px 12px;
+    font-family: inherit; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; text-align: center;
+  }
+  .an-btn:disabled { opacity: 0.6; cursor: default; }
+  .an-pri { background: var(--an-azul); color: #fff; }
+  .an-ok { background: var(--an-ok); color: #fff; }
+  .an-sec { background: #fff; color: var(--an-azul); border: 1.5px solid var(--an-azul); }
+  .an-link { background: none; border: none; color: var(--an-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 10px; width: 100%; }
+
+  .an-campo { margin-top: 14px; }
+  .an-campo label { display: block; font-size: 12.5px; font-weight: 700; color: var(--an-muted); margin-bottom: 6px; }
+  .an-campo input[type=tel], .an-campo input[type=email], .an-campo input[type=text] {
+    width: 100%; box-sizing: border-box;
+    background: #fff; border: 1px solid var(--an-line); border-radius: 12px;
+    padding: 13px 14px; font-family: inherit; font-size: 15px; color: var(--an-texto);
+  }
+  .an-campo input:focus { outline: 2px solid var(--an-azul); border-color: transparent; }
+
+  .an-drop {
+    position: relative; width: 100%; aspect-ratio: 1200 / 515; border-radius: 16px;
+    border: 1.5px dashed var(--an-line); background: var(--an-surface2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--an-azul); font-size: 14px; font-weight: 700; overflow: hidden;
+    text-align: center; padding: 10px; box-sizing: border-box;
+  }
+  .an-drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .an-drop .an-drop-tag {
+    position: absolute; right: 10px; bottom: 10px; z-index: 1;
+    background: rgba(15,31,61,0.75); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .an-drop input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
+
+  .an-preco {
+    margin-top: 18px; padding: 14px 16px; border-radius: 16px;
+    background: var(--an-surface2); border: 1px solid var(--an-line);
+  }
+  .an-preco b { font-size: 20px; font-weight: 800; color: var(--an-azul); }
+  .an-msg { font-size: 13px; color: var(--an-muted); text-align: center; margin-top: 12px; min-height: 18px; }
+  .an-msg.erro { color: var(--an-erro); font-weight: 600; }
+
+  .an-pix { text-align: center; }
+  .an-pix img.qr { width: 232px; height: 232px; margin: 14px auto; display: block; border-radius: 16px; background: #fff; padding: 8px; border: 1px solid var(--an-line); }
+  .an-codigo { margin-top: 6px; padding: 12px; background: var(--an-surface2); border-radius: 12px; font-size: 11px; word-break: break-all; color: var(--an-muted); text-align: left; }
+  .an-grande { font-size: 44px; line-height: 1; }
+  .an-estado { text-align: center; padding: 28px 8px; color: var(--an-muted); font-size: 14px; }
+  .an-rodape { max-width: 560px; margin: 0 auto; padding: 0 16px 40px; display: flex; flex-direction: column; gap: 10px; }
+  .an-rodape .an-btn { text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header class="an-top">
+  <div class="an-top-in">
+    <div class="an-pin">📢</div>
+    <div>
+      <div class="an-marca">Meu anúncio</div>
+      <div class="an-sub">DivinópolisTem · apareça no topo do app pra todo mundo</div>
+    </div>
+  </div>
+</header>
+
+<main class="an-wrap" id="area">
+  <div class="an-card"><div class="an-estado">Carregando...</div></div>
+</main>
+
+<nav class="an-rodape">
+  <a class="an-btn an-sec" href="/">🌐 Ir para o site DivinópolisTem</a>
+  <a class="an-btn an-pri" id="btnApp" href="#" style="display:none;">📱 Voltar pro app</a>
+</nav>
+
+<script>
+const API_BASE = window.location.origin;
+const params = new URLSearchParams(window.location.search);
+const token = params.get('token');
+
+let dados = null;       // o que o servidor sabe desse anúncio
+let precoAtual = 19.90;
+let cropState = null;   // enquadramento da imagem nova (se escolheu uma)
+
+const $ = (id) => document.getElementById(id);
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function dataBR(iso) { return new Date(iso).toLocaleDateString('pt-BR'); }
+function diasAte(iso) { return Math.max(0, Math.ceil((new Date(iso) - new Date()) / 86400000)); }
+function dinheiro(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+
+function mostrarEstado(html) {
+  $('area').innerHTML = '<div class="an-card"><div class="an-estado">' + html + '</div></div>';
+}
+
+async function iniciar() {
+  if (!token) { mostrarEstado('Link inválido. Peça um novo link pra quem te enviou.'); return; }
+  try {
+    const resp = await fetch(API_BASE + '/anuncios/convite/' + encodeURIComponent(token));
+    const corpo = await resp.json();
+    if (!resp.ok) { mostrarEstado(esc(corpo.erro || 'Link inválido ou expirado.')); return; }
+    dados = corpo;
+    precoAtual = Number(corpo.preco) || 19.90;
+    desenhar();
+  } catch (e) {
+    mostrarEstado('Não foi possível carregar. Verifique sua conexão e recarregue a página.');
+  }
+}
+
+function vigente() {
+  return dados.status === 'ativo' && dados.vence_em && new Date(dados.vence_em) > new Date();
+}
+
+function desenhar() {
+  cropState = null;
+  if (vigente()) telaAtiva(); else telaPublicar();
+}
+
+// ------------------------------------------
+// Anúncio dentro do mês pago: ver, trocar imagem, renovar
+// ------------------------------------------
+function telaAtiva() {
+  const dias = diasAte(dados.vence_em);
+  $('area').innerHTML = `
+    <div class="an-card">
+      <span class="an-status ok">● Ativo · vence em ${dataBR(dados.vence_em)} (${dias} ${dias === 1 ? 'dia' : 'dias'})</span>
+      <div class="an-preview"><img src="${esc(dados.imagem_url)}" alt="Seu anúncio"></div>
+      <p class="an-nota">É assim que seu anúncio aparece no carrossel do app. Dá pra trocar a imagem à vontade enquanto ele estiver ativo.</p>
+      <div class="an-acoes">
+        <button type="button" class="an-btn an-sec" id="btnEditar">🖼️ Trocar imagem</button>
+        <button type="button" class="an-btn an-pri" id="btnRenovar">🔁 Renovar</button>
+      </div>
+    </div>
+    <div id="painel"></div>
+  `;
+  $('btnEditar').onclick = painelEditar;
+  $('btnRenovar').onclick = painelRenovar;
+}
+
+function painelEditar() {
+  $('painel').innerHTML = `
+    <div class="an-card">
+      <h2 class="an-titulo">Trocar imagem do anúncio</h2>
+      <p class="an-nota">A nova imagem entra no lugar da atual assim que você salvar. Não paga nada por isso.</p>
+      <div class="an-campo">${htmlSeletor(null)}</div>
+      <div class="an-campo">
+        <label>WhatsApp de contato (com DDD)</label>
+        <input type="tel" id="whatsapp" value="${esc(dados.whatsapp || '')}" placeholder="37999999999">
+      </div>
+      <button type="button" class="an-btn an-ok" id="btnSalvarEdicao" style="margin-top:18px;">Salvar alterações</button>
+      <button type="button" class="an-link" id="btnCancelar">Cancelar</button>
+      <div class="an-msg" id="resultado"></div>
+    </div>
+  `;
+  ligarSeletor();
+  $('btnSalvarEdicao').onclick = salvarEdicao;
+  $('btnCancelar').onclick = () => { cropState = null; $('painel').innerHTML = ''; };
+  $('painel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function painelRenovar() {
+  $('painel').innerHTML = `
+    <div class="an-card">
+      <h2 class="an-titulo">Renovar por mais 30 dias</h2>
+      <p class="an-nota">Os 30 dias novos são somados ao que você ainda tem — não perde nenhum dia.</p>
+      <div class="an-preco"><b>${dinheiro(precoAtual)}</b> <span class="an-nota">/ 30 dias</span></div>
+      <div class="an-campo">
+        <label>Seu e-mail (pro recibo do Mercado Pago)</label>
+        <input type="email" id="email" placeholder="seuemail@exemplo.com" autocomplete="email">
+      </div>
+      <div class="an-campo">
+        <label>Seu CPF (só números)</label>
+        <input type="text" id="cpf" placeholder="12345678900" maxlength="14" inputmode="numeric">
+      </div>
+      <button type="button" class="an-btn an-ok" id="btnPagar" style="margin-top:18px;">Gerar Pix para renovar</button>
+      <button type="button" class="an-link" id="btnCancelar">Cancelar</button>
+      <div class="an-msg" id="resultado"></div>
+    </div>
+  `;
+  $('btnPagar').onclick = renovar;
+  $('btnCancelar').onclick = () => { $('painel').innerHTML = ''; };
+  $('painel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function salvarEdicao() {
+  const resultado = $('resultado');
+  const btn = $('btnSalvarEdicao');
+  const whatsapp = $('whatsapp').value.replace(/\D/g, '');
+  const mudouFone = whatsapp && whatsapp !== String(dados.whatsapp || '').replace(/\D/g, '');
+
+  if (!cropState && !mudouFone) { erro('Escolha uma imagem nova (ou altere o WhatsApp) antes de salvar.'); return; }
+  if (whatsapp && whatsapp.length < 10) { erro('Confira o WhatsApp: precisa do DDD.'); return; }
+
+  btn.disabled = true;
+  resultado.className = 'an-msg';
+  try {
+    let imagemUrl = null;
+    if (cropState) {
+      resultado.textContent = 'Enviando a imagem...';
+      imagemUrl = await enviarImagemRecortada();
+    }
+    resultado.textContent = 'Salvando...';
+    const resp = await fetch(API_BASE + '/anuncios/convite/' + encodeURIComponent(token) + '/editar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imagem_url: imagemUrl, whatsapp: whatsapp }),
+    });
+    const corpo = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(corpo.erro || 'Não foi possível salvar.');
+
+    if (imagemUrl) dados.imagem_url = imagemUrl;
+    if (whatsapp) dados.whatsapp = whatsapp;
+    desenhar();
+    const aviso = document.createElement('div');
+    aviso.className = 'an-card';
+    aviso.innerHTML = '<span class="an-status ok">✅ Salvo! Já está valendo no app.</span>';
+    $('area').insertBefore(aviso, $('area').firstChild);
+  } catch (e) {
+    erro(e.message);
+    btn.disabled = false;
+  }
+}
+
+function erro(texto) {
+  const r = $('resultado');
+  r.className = 'an-msg erro';
+  r.textContent = texto;
+}
+
+async function renovar() {
+  const email = $('email').value.trim();
+  const cpf = $('cpf').value.replace(/\D/g, '');
+  if (!email.includes('@') || cpf.length !== 11) { erro('Preencha o e-mail e o CPF corretamente.'); return; }
+  const btn = $('btnPagar');
+  btn.disabled = true;
+  $('resultado').className = 'an-msg';
+  $('resultado').textContent = 'Gerando o Pix...';
+  try {
+    await gerarPix(email, cpf);
+  } catch (e) {
+    erro('Erro: ' + e.message);
+    btn.disabled = false;
+  }
+}
+
+// ------------------------------------------
+// Anúncio novo, aguardando pagamento ou vencido: publicar
+// ------------------------------------------
+function telaPublicar() {
+  const venceu = dados.status === 'ativo';
+  const titulo = venceu ? 'Seu anúncio venceu' : 'Publique seu anúncio';
+  const nota = venceu
+    ? 'Pague de novo pra voltar ao carrossel. Se quiser, troque a imagem antes.'
+    : 'Seu anúncio roda no carrossel do topo do app, visível pra todo mundo.';
+  const faixa = venceu
+    ? `<span class="an-status venc">● Venceu em ${dataBR(dados.vence_em)}</span>`
+    : `<span class="an-status espera">● Aguardando pagamento</span>`;
+
+  $('area').innerHTML = `
+    <div class="an-card">
+      ${faixa}
+      <h2 class="an-titulo">${titulo}</h2>
+      <p class="an-nota">${nota}</p>
+      <div class="an-campo">${htmlSeletor(dados.imagem_url)}</div>
+      <div class="an-campo">
+        <label>WhatsApp de contato (com DDD) *</label>
+        <input type="tel" id="whatsapp" placeholder="37999999999" value="${esc(dados.whatsapp || '')}">
+        <p class="an-nota">Quem tocar no seu anúncio vai direto pra esse WhatsApp.</p>
+      </div>
+      <div class="an-campo">
+        <label>Seu e-mail (pro recibo do Mercado Pago) *</label>
+        <input type="email" id="email" placeholder="seuemail@exemplo.com" autocomplete="email">
+      </div>
+      <div class="an-campo">
+        <label>Seu CPF (só números) *</label>
+        <input type="text" id="cpf" placeholder="12345678900" maxlength="14" inputmode="numeric">
+      </div>
+      <div class="an-preco">
+        <b>${dinheiro(precoAtual)}</b> <span class="an-nota">/ 30 dias</span>
+        <p class="an-nota">Fica 30 dias rodando no carrossel. Depois você pode renovar por este mesmo link.</p>
+      </div>
+      <button type="button" class="an-btn an-ok" id="btnPagar" style="margin-top:18px;">${venceu ? 'Pagar e renovar' : 'Pagar e publicar meu anúncio'}</button>
+      <div class="an-msg" id="resultado"></div>
+    </div>
+  `;
+  ligarSeletor();
+  $('btnPagar').onclick = enviarEPagar;
+}
+
+async function enviarEPagar() {
+  const whatsapp = $('whatsapp').value.replace(/\D/g, '');
+  const email = $('email').value.trim();
+  const cpf = $('cpf').value.replace(/\D/g, '');
+  const btn = $('btnPagar');
+  const resultado = $('resultado');
+
+  if (!cropState && !dados.imagem_url) { erro('Escolha uma imagem antes de continuar.'); return; }
+  if (whatsapp.length < 10 || !email.includes('@') || cpf.length !== 11) {
+    erro('Preencha o WhatsApp, o e-mail e o CPF corretamente.');
+    return;
+  }
+
+  btn.disabled = true;
+  resultado.className = 'an-msg';
+  try {
+    let imagemUrl = dados.imagem_url;
+    if (cropState) {
+      resultado.textContent = 'Enviando a imagem...';
+      imagemUrl = await enviarImagemRecortada();
+    }
+
+    resultado.textContent = 'Salvando os dados...';
+    const salvar = await fetch(API_BASE + '/anuncios/convite/' + encodeURIComponent(token) + '/salvar-dados', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imagem_url: imagemUrl, whatsapp: whatsapp }),
+    });
+    if (!salvar.ok) {
+      const d = await salvar.json().catch(() => ({}));
+      throw new Error(d.erro || 'Erro ao salvar os dados');
+    }
+    dados.imagem_url = imagemUrl;
+    dados.whatsapp = whatsapp;
+
+    resultado.textContent = 'Gerando o Pix...';
+    await gerarPix(email, cpf);
+  } catch (e) {
+    erro('Erro: ' + e.message);
+    btn.disabled = false;
+  }
+}
+
+// ------------------------------------------
+// Pix
+// ------------------------------------------
+async function gerarPix(email, cpf) {
+  const resp = await fetch(API_BASE + '/anuncios/convite/' + encodeURIComponent(token) + '/pagar-pix', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email, cpf: cpf }),
+  });
+  const corpo = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(corpo.erro || 'Erro ao gerar o Pix');
+  mostrarQrCode(corpo, dados.vence_em || null);
+}
+
+function mostrarQrCode(pix, venceAntes) {
+  $('area').innerHTML = `
+    <div class="an-card an-pix">
+      <h2 class="an-titulo">Pague com Pix</h2>
+      <p class="an-nota">Escaneie o QR code no app do seu banco, ou copie o código abaixo.</p>
+      <img class="qr" src="data:image/png;base64,${pix.qr_code_base64}" alt="QR code do Pix">
+      <div class="an-codigo" id="codigoPix">${esc(pix.qr_code)}</div>
+      <button type="button" class="an-btn an-pri" id="btnCopiar" style="margin-top:14px;">Copiar código Pix</button>
+      <div class="an-msg" id="statusPagamento">Aguardando o pagamento confirmar...</div>
+    </div>
+  `;
+  $('btnCopiar').onclick = copiarCodigoPix;
+
+  // Confere a cada 5s. O Mercado Pago avisa o servidor assim que o Pix cai
+  // e o anúncio é ativado (ou renovado) sozinho.
+  const intervalo = setInterval(async () => {
+    try {
+      const resp = await fetch(API_BASE + '/anuncios/convite/' + encodeURIComponent(token));
+      const atual = await resp.json();
+      if (atual.status === 'ativo' && atual.vence_em && atual.vence_em !== venceAntes) {
+        clearInterval(intervalo);
+        dados = Object.assign(dados, atual);
+        $('area').innerHTML = `
+          <div class="an-card" style="text-align:center;">
+            <div class="an-grande">✅</div>
+            <h2 class="an-titulo" style="margin-top:10px;">Pagamento confirmado!</h2>
+            <p class="an-nota">Seu anúncio está rodando no app até <b>${dataBR(atual.vence_em)}</b>.</p>
+            <button type="button" class="an-btn an-pri" id="btnVer" style="margin-top:16px;">Ver meu anúncio</button>
+          </div>
+        `;
+        $('btnVer').onclick = () => window.location.reload();
+      }
+    } catch (e) {
+      // sem conexão por um instante — tenta de novo na próxima checagem
+    }
+  }, 5000);
+}
+
+async function copiarCodigoPix() {
+  const texto = $('codigoPix').textContent;
+  try {
+    await navigator.clipboard.writeText(texto);
+    $('statusPagamento').textContent = 'Código copiado! Cole no app do seu banco.';
+  } catch (e) {
+    const sel = window.getSelection();
+    const r = document.createRange();
+    r.selectNodeContents($('codigoPix'));
+    sel.removeAllRanges();
+    sel.addRange(r);
+    $('statusPagamento').textContent = 'Código selecionado — toque em copiar.';
+  }
+}
+
+// ------------------------------------------
+// Seletor de imagem com enquadramento (arrastar + zoom)
+// O quadro é exatamente o que aparece no app (1200 x 515).
+// ------------------------------------------
+function htmlSeletor(imagemAtual) {
+  return `
+    <label>Imagem do anúncio</label>
+    <p class="an-nota" style="margin:0 0 8px;">Tamanho ideal: <b>1200 x 515 pixels</b></p>
+    <div id="cropWrap" style="display:none;">
+      <div id="cropContainer" style="width:100%; aspect-ratio:1200 / 515; border-radius:16px; overflow:hidden; position:relative; background:#0f1f3d; touch-action:none;">
+        <img id="cropImage" alt="" style="position:absolute; top:0; left:0; transform-origin:0 0; cursor:grab; user-select:none; -webkit-user-drag:none;" draggable="false">
+      </div>
+      <p class="an-nota">Arraste pra posicionar e use o controle pra dar zoom. O quadro é exatamente o que vai aparecer no app.</p>
+      <input type="range" id="zoomSlider" min="1" max="3" step="0.01" value="1" style="width:100%; margin-top:8px;">
+      <button type="button" class="an-link" id="btnOutra">Escolher outra imagem</button>
+    </div>
+    <div class="an-drop" id="photoDrop">
+      ${imagemAtual
+        ? `<img src="${esc(imagemAtual)}" alt=""><span class="an-drop-tag">Toque pra trocar</span>`
+        : `<span>📷 Toque pra escolher a imagem</span>`}
+      <input type="file" id="fotoInput" accept="image/*">
+    </div>
+  `;
+}
+
+function ligarSeletor() {
+  $('fotoInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => abrirEditorCrop(reader.result);
+    reader.readAsDataURL(file);
+  });
+  $('btnOutra').onclick = () => $('fotoInput').click();
+}
+
+function abrirEditorCrop(dataUrl) {
+  const cropWrap = $('cropWrap');
+  const photoDrop = $('photoDrop');
+  const cropImage = $('cropImage');
+  const container = $('cropContainer');
+  const zoomSlider = $('zoomSlider');
+
+  photoDrop.style.display = 'none';
+  cropWrap.style.display = 'block';
+
+  const img = new Image();
+  img.onload = () => {
+    const containerW = container.clientWidth;
+    const containerH = container.clientHeight;
+    const baseScale = Math.max(containerW / img.naturalWidth, containerH / img.naturalHeight);
+
+    cropState = {
+      img, containerW, containerH, baseScale,
+      zoom: 1,
+      offsetX: (containerW - img.naturalWidth * baseScale) / 2,
+      offsetY: (containerH - img.naturalHeight * baseScale) / 2,
+    };
+
+    zoomSlider.value = 1;
+    cropImage.src = dataUrl;
+    aplicarTransformCrop();
+  };
+  img.src = dataUrl;
+
+  zoomSlider.oninput = () => {
+    if (!cropState) return;
+    const novoZoom = parseFloat(zoomSlider.value);
+    const escalaAntes = cropState.baseScale * cropState.zoom;
+    const escalaDepois = cropState.baseScale * novoZoom;
+
+    // Mantém o centro do quadro fixo enquanto dá zoom.
+    const centroX = cropState.containerW / 2;
+    const centroY = cropState.containerH / 2;
+    const pontoImgX = (centroX - cropState.offsetX) / escalaAntes;
+    const pontoImgY = (centroY - cropState.offsetY) / escalaAntes;
+
+    cropState.zoom = novoZoom;
+    cropState.offsetX = centroX - pontoImgX * escalaDepois;
+    cropState.offsetY = centroY - pontoImgY * escalaDepois;
+    clampOffsetCrop();
+    aplicarTransformCrop();
+  };
+
+  let arrastando = false;
+  let inicioX = 0, inicioY = 0, offInicioX = 0, offInicioY = 0;
+
+  container.onpointerdown = (e) => {
+    if (!cropState) return;
+    arrastando = true;
+    container.setPointerCapture(e.pointerId);
+    inicioX = e.clientX;
+    inicioY = e.clientY;
+    offInicioX = cropState.offsetX;
+    offInicioY = cropState.offsetY;
+    cropImage.style.cursor = 'grabbing';
+  };
+  container.onpointermove = (e) => {
+    if (!arrastando || !cropState) return;
+    cropState.offsetX = offInicioX + (e.clientX - inicioX);
+    cropState.offsetY = offInicioY + (e.clientY - inicioY);
+    clampOffsetCrop();
+    aplicarTransformCrop();
+  };
+  const soltar = () => { arrastando = false; cropImage.style.cursor = 'grab'; };
+  container.onpointerup = soltar;
+  container.onpointerleave = soltar;
+}
+
+function clampOffsetCrop() {
+  const escala = cropState.baseScale * cropState.zoom;
+  const larguraImg = cropState.img.naturalWidth * escala;
+  const alturaImg = cropState.img.naturalHeight * escala;
+  const minX = cropState.containerW - larguraImg;
+  const minY = cropState.containerH - alturaImg;
+  cropState.offsetX = Math.min(0, Math.max(minX, cropState.offsetX));
+  cropState.offsetY = Math.min(0, Math.max(minY, cropState.offsetY));
+}
+
+function aplicarTransformCrop() {
+  const cropImage = $('cropImage');
+  const escala = cropState.baseScale * cropState.zoom;
+  cropImage.style.width = (cropState.img.naturalWidth * escala) + 'px';
+  cropImage.style.height = (cropState.img.naturalHeight * escala) + 'px';
+  cropImage.style.left = cropState.offsetX + 'px';
+  cropImage.style.top = cropState.offsetY + 'px';
+}
+
+// Gera a imagem final (1200x515) exatamente como o cliente enquadrou.
+function gerarImagemRecortada() {
+  return new Promise((resolve) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 515;
+    const ctx = canvas.getContext('2d');
+
+    const escalaTela = cropState.baseScale * cropState.zoom;
+    const sx = -cropState.offsetX / escalaTela;
+    const sy = -cropState.offsetY / escalaTela;
+    const sWidth = cropState.containerW / escalaTela;
+    const sHeight = cropState.containerH / escalaTela;
+
+    ctx.drawImage(cropState.img, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
+  });
+}
+
+async function enviarImagemRecortada() {
+  const blob = await gerarImagemRecortada();
+  const formData = new FormData();
+  formData.append('foto', blob, 'anuncio.jpg');
+  const resp = await fetch(API_BASE + '/upload', { method: 'POST', body: formData });
+  const corpo = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(corpo.erro || 'Erro ao enviar a imagem');
+  return corpo.url;
+}
+
+// Navegador não deixa uma página fechar a própria aba, então o botão
+// leva direto pro app (Android). Se o app não estiver instalado, cai na
+// página dele na Play Store. Fora do Android o botão nem aparece.
+if (/Android/i.test(navigator.userAgent)) {
+  const loja = encodeURIComponent('https://play.google.com/store/apps/details?id=com.divinopolistem');
+  const btnApp = $('btnApp');
+  btnApp.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.divinopolistem;S.browser_fallback_url=' + loja + ';end';
+  btnApp.style.display = 'block';
+}
+
+iniciar();
+</script>
+</body>
+</html>

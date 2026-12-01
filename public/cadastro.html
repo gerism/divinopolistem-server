@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Cadastrar meu negócio — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<header class="hero" style="padding-bottom:8px;">
+  <div class="hero-top">
+    <a href="/" class="pin-badge" style="text-decoration:none;">←</a>
+    <div>
+      <div class="brand-name">Cadastrar meu negócio</div>
+      <div class="brand-tag">Leva menos de 2 minutos</div>
+    </div>
+  </div>
+</header>
+
+<form class="form-wrap" id="formCadastro">
+  <button type="button" id="btnJaTenho" style="display:block; width:100%; box-sizing:border-box; margin-bottom:16px; padding:14px; border-radius:14px; border:1.5px solid var(--line,#d3deef); background:var(--surface2,#e8f0fe); color:var(--cream,#0f1f3d); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;">🔑 Já tenho um perfil — entrar com meu número</button>
+  <div class="form-note" style="background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.25); border-radius:12px; padding:12px 14px; text-align:left; margin-bottom:16px;">
+    ⚠️ Não cadastre pelo modo anônimo/privativo do navegador — ao fechar a aba, você perde o acesso pra editar depois. Use o navegador normal.
+  </div>
+  <div class="field">
+    <label>Foto do perfil</label>
+    <div class="photo-drop" id="photoDrop">
+      <span id="photoLabel">Toque pra escolher uma foto</span>
+      <input type="file" id="fotoInput" accept="image/*">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Galeria de fotos (opcional, <span id="contadorGaleria">0</span>/<span id="maxGaleria">6</span>)</label>
+    <div id="galeriaContainer" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+  </div>
+
+  <div class="field">
+    <label>Nome do negócio *</label>
+    <input type="text" id="nome" placeholder="Ex: Ateliê da Sandra" required>
+  </div>
+
+  <div class="field">
+    <label>Categoria *</label>
+    <div class="chip-picker" id="chipsCategoria"></div>
+  </div>
+
+  <div class="field" id="campoOutraCategoria" style="display:none;">
+    <label>Qual categoria? *</label>
+    <input type="text" id="outraCategoria" placeholder="Ex: Salgados, Doces, Roupas..." maxlength="40">
+    <div class="form-note" id="contadorOutraCategoria" style="margin-top:6px;">0/40</div>
+  </div>
+
+  <div class="field">
+    <label>Bairro *</label>
+    <input type="text" id="bairro" placeholder="Ex: Centro" required>
+  </div>
+
+  <div class="field">
+    <label>WhatsApp (com DDD) *</label>
+    <input type="tel" id="whatsapp" placeholder="37999999999" required>
+    <div class="form-note" style="margin-top:6px;">Vamos enviar um código por SMS pra confirmar esse número.</div>
+  </div>
+
+  <div class="field">
+    <label>Horário de funcionamento</label>
+    <input type="text" id="horario" placeholder="Seg a sex, 8h às 18h">
+  </div>
+
+  <div class="field">
+    <label>Descrição</label>
+    <textarea id="descricao" placeholder="Fale um pouco sobre o seu trabalho..."></textarea>
+  </div>
+
+  <div class="field">
+    <label>Instagram (opcional)</label>
+    <input type="text" id="instagram" placeholder="https://instagram.com/...">
+  </div>
+  <div class="field">
+    <label>YouTube (opcional)</label>
+    <input type="text" id="youtube" placeholder="link do canal">
+  </div>
+  <div class="field">
+    <label>TikTok (opcional)</label>
+    <input type="text" id="tiktok" placeholder="https://tiktok.com/...">
+  </div>
+  <div class="field">
+    <label>Site (opcional)</label>
+    <input type="text" id="site" placeholder="https://meusite.com.br">
+  </div>
+
+  <!-- O reCAPTCHA do Firebase é renderizado aqui, de forma invisível -->
+  <div id="recaptcha-container"></div>
+
+  <button type="submit" class="submit-btn" id="submitBtn">Criar meu cadastro</button>
+  <div class="form-note">Até 3 cadastros por dispositivo (um para cada trabalho), cada um com a sua própria assinatura. Você pode editar ou excluir depois.</div>
+  <div class="form-note"><a href="/recuperar.html" style="color:var(--spotlight); text-decoration:underline;">Já tem cadastro e perdeu o acesso? Recuperar</a></div>
+</form>
+
+<script>
+const API_BASE = window.location.origin;
+
+// ---------- Firebase (verificação de telefone) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyBSAHBDH2qBN27t5_Yi2hGrOOVZ8qU4KZ4",
+  authDomain: "claudiotem-c8cc2.firebaseapp.com",
+  projectId: "claudiotem-c8cc2",
+  storageBucket: "claudiotem-c8cc2.firebasestorage.app",
+  messagingSenderId: "227716433819",
+  appId: "1:227716433819:web:c05bb100d98d6b33a5433e",
+};
+firebase.initializeApp(firebaseConfig);
+
+let recaptchaVerifier = null;
+
+function getRecaptcha() {
+  if (!recaptchaVerifier) {
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+      size: 'invisible',
+    });
+  }
+  return recaptchaVerifier;
+}
+
+// Transforma "37999999999" em "+5537999999999" (formato E.164, exigido
+// pelo Firebase). Assume sempre Brasil (+55).
+function paraE164(numero) {
+  const soDigitos = numero.replace(/\D/g, '');
+  return `+55${soDigitos}`;
+}
+
+// Envia o SMS e pede o código pro usuário digitar (reaproveita o padrão de
+// prompt() já usado no resto do site, tipo na denúncia de perfil).
+// Retorna true se confirmado, false se cancelado/errado.
+async function verificarTelefone(numeroWhatsapp) {
+  try {
+    const confirmationResult = await firebase.auth().signInWithPhoneNumber(
+      paraE164(numeroWhatsapp),
+      getRecaptcha(),
+    );
+
+    const codigo = prompt('Enviamos um código por SMS para ' + numeroWhatsapp + '.\n\nDigite o código de 6 dígitos:');
+    if (!codigo) return false;
+
+    await confirmationResult.confirm(codigo.trim());
+    return true;
+  } catch (err) {
+    if (err.code === 'auth/invalid-verification-code') {
+      alert('Código incorreto. Tenta cadastrar de novo.');
+    } else if (err.code === 'auth/too-many-requests') {
+      alert('Muitas tentativas com esse número. Espera um pouco e tenta de novo.');
+    } else {
+      alert('Não foi possível verificar o número. Confere se está certo e tenta de novo.');
+    }
+    return false;
+  }
+}
+
+const CATEGORIAS = [
+  'Academia','Açougue','Advocacia','Bar','Barbeiro','Cabeleireiro',
+  'Chaveiro','Clínica','Confeitaria','Contabilidade','Costureira',
+  'Dentista','Depósito de Gás','Diarista','Eletricista','Encanador','Engenheiro','Estúdio de Beleza',
+  'Farmácia','Fotógrafo','Frete e Mudança','Fundições',
+  'Funilaria e Lanternagem','Jardineiro','Lanchonete','Lava Jato','Loja',
+  'Manicure','Marceneiro','Martelinho de Ouro','Mecânico',
+  'Oficina Mecânica','Padaria','Pedreiro','Personal Trainer','Pintor',
+  'Posto de Combustíveis','Professor Particular','Refrigeração',
+  'Restaurante','Saúde','Serralheria','Supermercado','Táxi',
+  'Técnico de Informática','Tecnologia','Transporte','Uber','Outro',
+];
+
+let categoriaEscolhida = null;
+let fotoArquivo = null;
+// Guarda os arquivos escolhidos localmente — só sobem pro Cloudinary
+// quando o cadastro é enviado de verdade (igual à foto de perfil).
+let galeriaArquivos = [];
+
+function limiteGaleriaSite() {
+  try {
+    const c = String(categoriaEscolhida || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return c.includes('supermercado') ? 20 : 6;
+  } catch (e) { return 6; }
+}
+function renderGaleria() {
+  const mx = document.getElementById('maxGaleria');
+  if (mx) mx.textContent = limiteGaleriaSite();
+  const container = document.getElementById('galeriaContainer');
+  const contador = document.getElementById('contadorGaleria');
+  if (contador) contador.textContent = galeriaArquivos.length;
+
+  let html = galeriaArquivos.map((item, i) => `
+    <div style="position:relative; width:90px; height:90px;">
+      <img src="${item.preview}" style="width:100%; height:100%; object-fit:cover; border-radius:10px; display:block;">
+      <button type="button" class="btn-remover-galeria" data-i="${i}" style="position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; background:var(--coral); color:#fff; border:2px solid #fff; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+  `).join('');
+
+  if (galeriaArquivos.length < limiteGaleriaSite()) {
+    html += `
+      <label for="galeriaInput" style="width:90px; height:90px; border:1.5px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--spotlight); cursor:pointer; text-align:center;">+ Adicionar</label>
+      <input type="file" id="galeriaInput" accept="image/*" style="display:none;">
+    `;
+  }
+
+  container.innerHTML = html;
+
+  const inputGaleria = document.getElementById('galeriaInput');
+  if (inputGaleria) {
+    inputGaleria.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (galeriaArquivos.length >= limiteGaleriaSite()) {
+        alert('Você pode escolher no máximo ' + limiteGaleriaSite() + ' fotos na galeria.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        galeriaArquivos.push({ file, preview: reader.result });
+        renderGaleria();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  container.querySelectorAll('.btn-remover-galeria').forEach(btn => {
+    btn.addEventListener('click', () => {
+      galeriaArquivos.splice(Number(btn.dataset.i), 1);
+      renderGaleria();
+    });
+  });
+}
+renderGaleria();
+
+function renderChipsCategoria() {
+  const el = document.getElementById('chipsCategoria');
+  el.innerHTML = CATEGORIAS.map(c => `
+    <button type="button" class="chip ${categoriaEscolhida === c ? 'active' : ''}" data-cat="${c}">${c}</button>
+  `).join('');
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      categoriaEscolhida = btn.dataset.cat;
+      renderChipsCategoria();
+      renderGaleria();
+      const campoOutro = document.getElementById('campoOutraCategoria');
+      campoOutro.style.display = categoriaEscolhida === 'Outro' ? 'block' : 'none';
+      if (categoriaEscolhida === 'Outro') {
+        document.getElementById('outraCategoria').focus();
+      }
+    });
+  });
+}
+renderChipsCategoria();
+
+document.getElementById('outraCategoria').addEventListener('input', (e) => {
+  document.getElementById('contadorOutraCategoria').textContent = `${e.target.value.length}/40`;
+});
+
+// Gera (ou recupera) um identificador único desse navegador/aparelho,
+// guardado no localStorage — funciona como o "device_id" que o app usa.
+function getDeviceId() {
+  let id = localStorage.getItem('divinopolistem_device_id');
+  if (!id) {
+    id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('divinopolistem_device_id', id);
+  }
+  return id;
+}
+
+document.getElementById('fotoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  fotoArquivo = file;
+  const drop = document.getElementById('photoDrop');
+  const reader = new FileReader();
+  reader.onload = () => {
+    drop.classList.add('has-image');
+    drop.innerHTML = `<img src="${reader.result}" alt=""><input type="file" id="fotoInput" accept="image/*">`;
+    document.getElementById('fotoInput').addEventListener('change', arguments.callee);
+  };
+  reader.readAsDataURL(file);
+});
+
+async function subirFoto(file) {
+  const formData = new FormData();
+  formData.append('foto', file);
+  const resp = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData });
+  if (!resp.ok) throw new Error('Erro ao enviar foto');
+  const dados = await resp.json();
+  return dados.url;
+}
+
+// ---------- Cadastro que já existe pro mesmo celular (antes do SMS) ----------
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Devolve 'criar' (segue pro SMS), 'parar', 'abriu' (foi pro editar) ou {editar:id} (segue pro SMS e depois abre o cadastro).
+async function checarCadastroExistente(whatsapp) {
+  try {
+    const resp = await fetch(API_BASE + '/prestadores/existe-telefone', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ whatsapp: whatsapp, device_id: getDeviceId() }),
+    });
+    if (!resp.ok) return 'criar';
+    const info = await resp.json();
+    if (!info.perfis || info.perfis.length === 0) return 'criar';
+    return await mostrarEscolhaCadastro(info.perfis, info.vagas);
+  } catch (e) {
+    return 'criar';
+  }
+}
+
+function mostrarEscolhaCadastro(perfis, vagas) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed; inset:0; background:rgba(15,31,61,0.55); z-index:2000; display:flex; align-items:center; justify-content:center; padding:16px;';
+    const estiloBtn = 'display:block; width:100%; box-sizing:border-box; text-align:left; margin-top:10px; padding:13px 14px; border-radius:14px; border:1.5px solid var(--line,#d3deef); background:var(--surface2,#e8f0fe); color:var(--cream,#0f1f3d); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;';
+    const lista = perfis.map(p => `
+      <button type="button" class="ce-edit" data-id="${p.id}" data-seu="${p.seu ? 1 : 0}" style="${estiloBtn}">
+        ✏️ ${escHtml(p.nome)}<br><span style="font-size:12px; font-weight:600; color:var(--muted,#5b6b87);">${escHtml(p.categoria)} · ${escHtml(p.bairro)}</span>
+      </button>`).join('');
+    const novo = vagas > 0
+      ? `<button type="button" class="ce-novo" style="display:block; width:100%; margin-top:14px; padding:14px; border-radius:14px; border:none; background:var(--btn,#1d4ed8); color:#fff; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;">➕ Criar outro cadastro</button>`
+      : `<p style="font-size:12.5px; color:var(--muted,#5b6b87); margin:14px 0 0;">Você já usou todas as vagas de perfil neste navegador.</p>`;
+    ov.innerHTML = `
+      <div style="background:var(--surface,#fff); width:100%; max-width:420px; border-radius:22px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-height:90vh; overflow:auto;">
+        <h3 style="margin:0 0 6px; font-size:19px; color:var(--cream,#0f1f3d);">Você já tem cadastro</h3>
+        <p style="margin:0; font-size:13.5px; line-height:1.5; color:var(--muted,#5b6b87);">Esse WhatsApp já está em ${perfis.length === 1 ? 'um cadastro' : perfis.length + ' cadastros'}. Quer editar ${perfis.length === 1 ? 'ele' : 'um deles'} ou criar outro?</p>
+        ${lista}
+        ${novo}
+        <button type="button" class="ce-cancel" style="display:block; width:100%; margin-top:8px; padding:12px; border:none; background:none; color:var(--muted,#5b6b87); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;">Cancelar</button>
+      </div>`;
+    document.body.appendChild(ov);
+
+    ov.querySelectorAll('.ce-edit').forEach(b => {
+      b.onclick = () => {
+        ov.remove();
+        if (b.dataset.seu === '1') {
+          window.location.href = '/editar.html?id=' + b.dataset.id;
+          resolve('abriu');
+        } else {
+          resolve({ editar: b.dataset.id });
+        }
+      };
+    });
+    const bNovo = ov.querySelector('.ce-novo');
+    if (bNovo) bNovo.onclick = () => { ov.remove(); resolve('criar'); };
+    ov.querySelector('.ce-cancel').onclick = () => { ov.remove(); resolve('parar'); };
+  });
+}
+
+// ---------- "Já tenho um perfil": entra pelo número do WhatsApp + SMS ----------
+function jtEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function abrirJaTenho() {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed; inset:0; background:rgba(15,31,61,0.55); z-index:2000; display:flex; align-items:center; justify-content:center; padding:16px;';
+  ov.innerHTML = `
+    <div style="background:var(--surface,#fff); width:100%; max-width:420px; border-radius:22px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-height:90vh; overflow:auto;">
+      <h3 style="margin:0 0 6px; font-size:19px; color:var(--cream,#0f1f3d);">Já tenho um perfil</h3>
+      <p style="margin:0 0 12px; font-size:13.5px; line-height:1.5; color:var(--muted,#5b6b87);">Digite o WhatsApp que você usou no cadastro (do app ou do site). Vamos mandar um código por SMS pra confirmar que é você.</p>
+      <div id="jtCorpo">
+        <input id="jtNumero" type="tel" inputmode="numeric" placeholder="37999999999" style="width:100%; box-sizing:border-box; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line,#d3deef); font-size:16px; font-family:inherit;">
+        <button type="button" id="jtVerificar" style="display:block; width:100%; margin-top:12px; padding:14px; border-radius:14px; border:none; background:var(--btn,#1d4ed8); color:#fff; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;">Enviar código por SMS</button>
+      </div>
+      <button type="button" id="jtFechar" style="display:block; width:100%; margin-top:8px; padding:12px; border:none; background:none; color:var(--muted,#5b6b87); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;">Cancelar</button>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#jtFechar').onclick = () => ov.remove();
+  const btn = ov.querySelector('#jtVerificar');
+  btn.onclick = async () => {
+    let num = ov.querySelector('#jtNumero').value.replace(/\D/g, '');
+    if (num.length > 11 && num.startsWith('55')) num = num.slice(2);
+    if (num.length < 10 || num.length > 11) { alert('Digite o número com DDD, só números. Ex: 37999999999'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Enviando SMS...';
+    const ok = await verificarTelefone(num);
+    if (!ok) { btn.disabled = false; btn.textContent = 'Enviar código por SMS'; return; }
+    btn.textContent = 'Procurando seu perfil...';
+    try {
+      const idToken = await firebase.auth().currentUser.getIdToken(true);
+      const resp = await fetch(API_BASE + '/prestadores/por-telefone', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: idToken, device_id: getDeviceId() }),
+      });
+      const info = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(info.erro || 'Não foi possível procurar seu perfil.');
+      const perfis = info.perfis || [];
+      const corpo = ov.querySelector('#jtCorpo');
+      if (perfis.length === 0) {
+        corpo.innerHTML = '<p style="margin:0; font-size:14px; color:var(--cream,#0f1f3d);">Não achei nenhum perfil com esse número. Você pode criar o seu agora preenchendo o formulário.</p>';
+        return;
+      }
+      const estiloBtn = 'display:block; width:100%; box-sizing:border-box; text-align:left; margin-top:10px; padding:13px 14px; border-radius:14px; border:1.5px solid var(--line,#d3deef); background:var(--surface2,#e8f0fe); color:var(--cream,#0f1f3d); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;';
+      corpo.innerHTML = '<p style="margin:0; font-size:13.5px; color:var(--muted,#5b6b87);">Achei ' + (perfis.length === 1 ? 'seu perfil' : 'seus ' + perfis.length + ' perfis') + '. Toque para editar:</p>' +
+        perfis.map(p => `<button type="button" class="jt-perfil" data-id="${p.id}" data-seu="${p.seu ? 1 : 0}" style="${estiloBtn}">✏️ ${jtEsc(p.nome)}<br><span style="font-size:12px; font-weight:600; color:var(--muted,#5b6b87);">${jtEsc(p.categoria)} · ${jtEsc(p.bairro)}</span></button>`).join('');
+      corpo.querySelectorAll('.jt-perfil').forEach(b => {
+        b.onclick = async () => {
+          const original = b.innerHTML;
+          b.disabled = true; b.textContent = 'Abrindo...';
+          try {
+            if (b.dataset.seu !== '1') {
+              const r = await fetch(API_BASE + '/prestadores/' + b.dataset.id + '/reivindicar-verificado', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_token: idToken, device_id: getDeviceId() }),
+              });
+              if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.erro || 'Não foi possível abrir esse perfil.'); }
+            }
+            window.location.href = '/editar.html?id=' + b.dataset.id;
+          } catch (e) { alert(e.message); b.disabled = false; b.innerHTML = original; }
+        };
+      });
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false; btn.textContent = 'Enviar código por SMS';
+    }
+  };
+}
+document.getElementById('btnJaTenho').addEventListener('click', abrirJaTenho);
+
+document.getElementById('formCadastro').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+
+  const nome = document.getElementById('nome').value.trim();
+  const bairro = document.getElementById('bairro').value.trim();
+  const whatsapp = document.getElementById('whatsapp').value.replace(/\D/g, '');
+
+  const categoriaFinal = categoriaEscolhida === 'Outro'
+    ? document.getElementById('outraCategoria').value.trim()
+    : categoriaEscolhida;
+
+  if (!nome || !categoriaFinal || !bairro || !whatsapp) {
+    alert('Preenche nome, categoria, bairro e WhatsApp antes de continuar.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando SMS...';
+
+  const decisao = await checarCadastroExistente(whatsapp);
+  if (decisao === 'parar' || decisao === 'abriu') {
+    btn.disabled = false;
+    btn.textContent = 'Criar meu cadastro';
+    return;
+  }
+  const editarId = (decisao && decisao.editar) || null;
+  const verificado = await verificarTelefone(whatsapp);
+  if (!verificado) {
+    btn.disabled = false;
+    btn.textContent = 'Criar meu cadastro';
+    return;
+  }
+  if (editarId) {
+    try {
+      const idTok = await firebase.auth().currentUser.getIdToken(true);
+      const r = await fetch(API_BASE + '/prestadores/' + editarId + '/reivindicar-verificado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: idTok, device_id: getDeviceId() }),
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        throw new Error(d.erro || 'Não foi possível abrir esse cadastro.');
+      }
+      window.location.href = '/editar.html?id=' + editarId;
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.textContent = 'Criar meu cadastro';
+    }
+    return;
+  }
+
+  btn.textContent = 'Enviando...';
+
+  try {
+    let fotoUrl;
+    if (fotoArquivo) {
+      try {
+        fotoUrl = await subirFoto(fotoArquivo);
+      } catch {
+        // não trava o cadastro se só a foto falhar
+      }
+    }
+
+    // Sobe as fotos da galeria uma de cada vez — se alguma falhar, as
+    // outras que já deram certo continuam valendo (não trava o cadastro).
+    const galeriaUrls = [];
+    for (const item of galeriaArquivos) {
+      try {
+        galeriaUrls.push(await subirFoto(item.file));
+      } catch {
+        // essa foto específica não subiu — segue com as outras
+      }
+    }
+
+    const resp = await fetch(`${API_BASE}/prestadores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        device_id: getDeviceId(),
+        nome,
+        categoria: categoriaFinal,
+        bairro,
+        whatsapp,
+        descricao: document.getElementById('descricao').value.trim() || undefined,
+        horario_funcionamento: document.getElementById('horario').value.trim() || undefined,
+        foto_url: fotoUrl,
+        galeria: galeriaUrls,
+        instagram_url: document.getElementById('instagram').value.trim() || undefined,
+        youtube_url: document.getElementById('youtube').value.trim() || undefined,
+        tiktok_url: document.getElementById('tiktok').value.trim() || undefined,
+        site_url: document.getElementById('site').value.trim() || undefined,
+      }),
+    });
+
+    const dados = await resp.json();
+
+    if (resp.status === 409 && dados.prestador_id) {
+      alert('Esse navegador já tem um cadastro. Vamos te levar até ele.');
+      window.location.href = `/perfil.html?id=${dados.prestador_id}`;
+      return;
+    }
+
+    if (!resp.ok) {
+      throw new Error(dados.erro || 'Erro ao cadastrar');
+    }
+
+    alert('Cadastrado com sucesso!');
+    window.location.href = `/perfil.html?id=${dados.id}`;
+  } catch (err) {
+    alert('Não foi possível cadastrar: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Criar meu cadastro';
+  }
+});
+</script>
+</body>
+</html>

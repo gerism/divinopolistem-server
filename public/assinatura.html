@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Assinar — DivinópolisTem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .assinatura-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+  .assinatura-box .badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    margin-bottom: 8px; display: block;
+  }
+  .badge-ativo { color: var(--success); }
+  .badge-trial { color: var(--spotlight); }
+  .badge-vencido { color: var(--coral); }
+  .assinatura-box h3 { font-size: 17px; margin: 0 0 6px; }
+  .assinatura-box p { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+  .btn-mp {
+    display: inline-block; background: var(--spotlight); color: #ffffff;
+    font-weight: 700; font-size: 13.5px; padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer;
+    width: 100%;
+  }
+  .resultado-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .resultado-item:hover { border-color: var(--spotlight); }
+  .resultado-nome { font-weight: 700; font-size: 15px; color: var(--cream); }
+  .resultado-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .erro-texto { color: var(--coral); font-size: 13px; margin-top: 10px; }
+  .voltar-busca {
+    color: var(--spotlight); font-size: 12.5px; text-decoration: underline;
+    display: inline-block; margin-bottom: 16px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" style="padding-bottom:8px;">
+  <div class="hero-top">
+    <div>
+      <div class="brand-name">Assinar</div>
+      <div class="brand-tag">Encontre seu cadastro pra assinar ou renovar</div>
+    </div>
+  </div>
+</header>
+
+<div id="conteudo" class="form-wrap">
+  <div class="field">
+    <label>Nome do seu negócio</label>
+    <input type="text" id="nomeBusca" placeholder="Ex: Ateliê da Sandra">
+  </div>
+  <button type="button" class="submit-btn" id="btnBuscar">Buscar</button>
+  <div id="resultadoBusca"></div>
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+let idSelecionado = null;
+
+async function buscar() {
+  const nome = document.getElementById('nomeBusca').value.trim();
+  const resultado = document.getElementById('resultadoBusca');
+  const btn = document.getElementById('btnBuscar');
+
+  if (!nome) {
+    resultado.innerHTML = '<p class="erro-texto">Digite o nome do negócio pra buscar.</p>';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  resultado.innerHTML = '';
+
+  try {
+    const resp = await fetch(`${API_BASE}/prestadores/buscar-por-nome?nome=${encodeURIComponent(nome)}`);
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      resultado.innerHTML = `<p class="erro-texto">${dados.erro || 'Erro ao buscar.'}</p>`;
+      return;
+    }
+    if (dados.length === 0) {
+      resultado.innerHTML = '<p class="erro-texto">Nenhum cadastro encontrado com esse nome.</p>';
+      return;
+    }
+
+    resultado.innerHTML = dados.map(p => `
+      <div class="resultado-item" onclick="selecionar(${p.id})">
+        <div class="resultado-nome">${p.nome}</div>
+        <div class="resultado-meta">${p.categoria} · ${p.bairro}</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    resultado.innerHTML = '<p class="erro-texto">Erro de conexão. Tenta de novo.</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar';
+  }
+}
+
+document.getElementById('btnBuscar').addEventListener('click', buscar);
+document.getElementById('nomeBusca').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') buscar();
+});
+
+async function selecionar(id) {
+  idSelecionado = id;
+  const el = document.getElementById('conteudo');
+  el.innerHTML = '<div class="loading-state">Carregando...</div>';
+
+  try {
+    const [prestadorResp, statusResp] = await Promise.all([
+      fetch(`${API_BASE}/prestadores/${id}`),
+      fetch(`${API_BASE}/prestadores/${id}/assinatura`),
+    ]);
+
+    if (!prestadorResp.ok) throw new Error();
+    const prestador = await prestadorResp.json();
+    const status = statusResp.ok ? await statusResp.json() : null;
+
+    el.innerHTML = montarTela(prestador, status);
+    ligarEventosPagamento(id);
+  } catch (e) {
+    el.innerHTML = '<div class="error-state">Não foi possível carregar esse cadastro.</div>';
+  }
+}
+
+function montarBoxAssinatura(status) {
+  if (!status) return '';
+  const dias = status.assinatura_vence_em
+    ? Math.max(0, Math.ceil((new Date(status.assinatura_vence_em) - new Date()) / 86400000))
+    : 0;
+
+  if (status.assinatura_status === 'ativo') {
+    return `
+      <div class="assinatura-box">
+        <span class="badge badge-ativo">✓ Assinatura ativa</span>
+        <h3>Esse cadastro já está visível</h3>
+        <p>Renova automaticamente em ${dias} dia${dias === 1 ? '' : 's'}.</p>
+      </div>`;
+  }
+  if (status.assinatura_status === 'trial') {
+    return `
+      <div class="assinatura-box">
+        <span class="badge badge-trial">Período de teste</span>
+        <h3>${dias} dia${dias === 1 ? '' : 's'} restante${dias === 1 ? '' : 's'} de teste grátis</h3>
+        <p>Depois disso, assine por R$ 5,90/mês pra continuar aparecendo na busca.</p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Seu e-mail (usado só pelo Mercado Pago)</label>
+          <input type="email" id="emailAssinatura" placeholder="seuemail@exemplo.com">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Seu CPF (exigido pelo Mercado Pago)</label>
+          <input type="text" id="cpfAssinatura" placeholder="000.000.000-00" maxlength="14">
+        </div>
+        <button type="button" class="btn-mp" id="btnAssinar">Assinar por R$ 5,90/mês</button>
+      </div>`;
+  }
+  return `
+    <div class="assinatura-box">
+      <span class="badge badge-vencido">Assinatura vencida</span>
+      <h3>Esse cadastro está oculto da busca</h3>
+      <p>Assine por R$ 5,90/mês pra voltar a aparecer pros clientes.</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Seu e-mail (usado só pelo Mercado Pago)</label>
+        <input type="email" id="emailAssinatura" placeholder="seuemail@exemplo.com">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Seu CPF (exigido pelo Mercado Pago)</label>
+        <input type="text" id="cpfAssinatura" placeholder="000.000.000-00" maxlength="14">
+      </div>
+      <button type="button" class="btn-mp" id="btnAssinar">Assinar por R$ 5,90/mês</button>
+    </div>`;
+}
+
+function montarTela(prestador, status) {
+  return `
+    <span class="voltar-busca" onclick="location.reload()">← Buscar outro nome</span>
+    <h2 style="margin: 0 0 4px;">${prestador.nome}</h2>
+    <p style="color: var(--muted); font-size: 13px; margin: 0 0 20px;">${prestador.categoria} · ${prestador.bairro}</p>
+    ${montarBoxAssinatura(status)}
+  `;
+}
+
+function ligarEventosPagamento(id) {
+  const btnAssinar = document.getElementById('btnAssinar');
+  if (!btnAssinar) return;
+
+  btnAssinar.addEventListener('click', async () => {
+    const emailInput = document.getElementById('emailAssinatura');
+    const email = emailInput ? emailInput.value.trim() : '';
+    if (!email || !email.includes('@')) {
+      alert('Digite um e-mail válido antes de assinar.');
+      emailInput?.focus();
+      return;
+    }
+
+    const cpfInput = document.getElementById('cpfAssinatura');
+    const cpf = cpfInput ? cpfInput.value.replace(/\D/g, '') : '';
+    if (cpf.length !== 11) {
+      alert('Digite um CPF válido antes de assinar.');
+      cpfInput?.focus();
+      return;
+    }
+
+    btnAssinar.disabled = true;
+    btnAssinar.textContent = 'Abrindo Mercado Pago...';
+    try {
+      const resp = await fetch(`${API_BASE}/prestadores/${id}/assinatura-site/criar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, cpf }),
+      });
+      const dados = await resp.json();
+      if (!resp.ok || !dados.init_point) throw new Error(dados.erro || 'Erro ao criar assinatura');
+      window.location.href = dados.init_point;
+    } catch (e) {
+      alert('Não foi possível iniciar a assinatura: ' + e.message);
+      btnAssinar.disabled = false;
+      btnAssinar.textContent = 'Assinar por R$ 5,90/mês';
+    }
+  });
+}
+</script>
+</body>
+</html>

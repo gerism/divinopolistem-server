@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Mural da Cidade — DivinópolisTem</title>
+<meta property="og:title" content="Mural da Cidade">
+<meta property="og:description" content="Conte o que está acontecendo, comenta e reage. 100% anônimo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .fof-wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+  .fof-topo { display: flex; align-items: center; gap: 12px; padding: 20px 0 14px; }
+  .fof-voltar {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .fof-topo h1 { font-size: 21px; margin: 0; }
+
+  .fof-aviso {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 14px; color: var(--muted); font-size: 12.5px; line-height: 1.5;
+  }
+
+  .fof-composer {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; margin-bottom: 18px;
+  }
+  .fof-composer textarea {
+    width: 100%; min-height: 70px; resize: none; background: none; border: none; outline: none;
+    color: var(--cream); font-size: 16px; font-family: 'Inter', sans-serif; line-height: 1.5;
+  }
+  .fof-composer textarea::placeholder { color: var(--muted); }
+  .fof-composer-rodape { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .fof-contador { color: var(--muted); font-size: 12px; }
+  .fof-btn {
+    background: var(--btn); color: #0b1f2e; font-weight: 700; font-size: 14px;
+    padding: 10px 24px; border-radius: 100px; border: none; cursor: pointer; font-family: inherit;
+  }
+  .fof-btn:disabled { opacity: .4; cursor: default; }
+
+  .fof-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 14px 12px; margin-bottom: 12px;
+  }
+  .fof-top { display: flex; justify-content: space-between; align-items: center; }
+  .fof-tempo { color: var(--muted); font-size: 12px; }
+  .fof-menu {
+    background: none; border: none; color: var(--muted); font-size: 22px; line-height: 1;
+    padding: 4px 8px; cursor: pointer; font-weight: 800;
+  }
+  .fof-texto { font-size: 15.5px; line-height: 1.55; margin: 8px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fof-rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fof-reacoes { display: flex; gap: 8px; }
+  .rea {
+    display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 100px; cursor: pointer;
+    background: var(--surface2); border: 1px solid var(--line); color: var(--muted);
+    font-size: 15px; font-family: inherit;
+  }
+  .rea b { font-size: 12.5px; font-weight: 700; }
+  .rea.on { border-color: var(--btn); background: rgba(56,189,248,.15); color: var(--btn); }
+  .fof-com { background: none; border: none; color: var(--cream); font-size: 14px; font-weight: 700; cursor: pointer; padding: 6px 4px; font-family: inherit; }
+
+  .fof-coments { margin-top: 10px; }
+  .fof-coment { background: var(--surface2); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .fof-coment .fof-top { margin-bottom: 2px; }
+  .fof-coment p { margin: 0; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .fof-coment-vazio { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 0 12px; }
+  .fof-coment-form { display: flex; gap: 8px; margin-top: 4px; }
+  .fof-coment-form input {
+    flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 100px;
+    padding: 10px 14px; color: var(--cream); font-size: 16px; font-family: 'Inter', sans-serif; outline: none;
+  }
+  .fof-coment-form input:focus { border-color: var(--btn); }
+
+  .fof-edit { margin: 8px 0 12px; }
+  .fof-edit-campo {
+    width: 100%; background: var(--bg); border: 1px solid var(--btn); border-radius: 12px;
+    padding: 10px 12px; color: var(--cream); font-size: 16px; font-family: 'Inter', sans-serif;
+    line-height: 1.5; outline: none; resize: none;
+  }
+  textarea.fof-edit-campo { min-height: 84px; }
+  .fof-edit-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .fof-btn-sec {
+    background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 14px;
+    padding: 9px 18px; border-radius: 100px; cursor: pointer; font-family: inherit;
+  }
+
+  .fof-mais { display: block; margin: 8px auto 0; }
+  .fof-estado { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
+
+  /* menu de denunciar / apagar */
+  .fof-sheet-fundo {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .fof-sheet-fundo.aberto { display: flex; }
+  .fof-sheet {
+    width: 100%; max-width: 720px; background: var(--surface);
+    border-radius: 20px 20px 0 0; padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .fof-sheet h3 { margin: 4px 0 6px; text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; font-family: 'Inter', sans-serif; }
+  .fof-sheet button {
+    display: block; width: 100%; text-align: left; background: none; border: none;
+    border-bottom: 1px solid var(--line); color: var(--cream); font-size: 15.5px;
+    padding: 15px 4px; cursor: pointer; font-family: inherit;
+  }
+  .fof-sheet button.cancelar { color: var(--muted); border-bottom: none; }
+
+  .fof-toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--cream); color: #1a0f14; padding: 12px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; max-width: 90%; text-align: center; z-index: 60;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .fof-toast.visivel { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="fof-wrap">
+  <div class="fof-topo">
+    <a class="fof-voltar" href="/" aria-label="Voltar">←</a>
+    <h1>🏙️ Mural da Cidade</h1>
+  </div>
+
+  <div class="fof-aviso">
+    Aqui é anônimo. Conte o que está acontecendo sem citar o nome de ninguém e sem palavrão.
+    Conteúdo com 3 denúncias some sozinho, e tudo postado some depois de 3 dias.
+  </div>
+
+  <div class="fof-composer">
+    <textarea id="texto" maxlength="280" placeholder="O que está acontecendo em Divinópolis? 👀"></textarea>
+    <div class="fof-composer-rodape">
+      <span class="fof-contador" id="contador">0/280</span>
+      <button class="fof-btn" id="btnPostar" disabled>Postar</button>
+    </div>
+  </div>
+
+  <div id="lista"><div class="fof-estado">Carregando...</div></div>
+  <button class="fof-btn fof-mais" id="btnMais" style="display:none;">Ver mais</button>
+</div>
+
+<div class="fof-sheet-fundo" id="sheetFundo">
+  <div class="fof-sheet" id="sheet"></div>
+</div>
+<div class="fof-toast" id="toast"></div>
+
+<script>
+const API_BASE = window.location.origin;
+
+// Mesmo identificador que o cadastro usa (guardado no navegador).
+function getDeviceId() {
+  let id = null;
+  try { id = localStorage.getItem('divinopolistem_device_id'); } catch (e) {}
+  if (!id) {
+    id = 'web-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem('divinopolistem_device_id', id); } catch (e) {}
+  }
+  return id;
+}
+const deviceId = getDeviceId();
+
+const REACOES = [['fogo', '🔥'], ['riso', '😂'], ['susto', '😱']];
+const MOTIVOS = ['Cita uma pessoa', 'Ofensivo ou palavrão', 'Mentira ou perigoso', 'Outro motivo'];
+
+let posts = [];
+let fim = false;
+let carregandoLista = false;
+const comentariosAbertos = {}; // id do post -> array de comentários (ou undefined se fechado)
+const editandoPost = new Set(); // ids de posts em edição
+const editandoCom = new Set();  // ids de comentários em edição
+const rascunhos = {};           // texto digitado numa edição ('p<id>' ou 'c<id>')
+
+// Campo de edição (textarea pro post, input pro comentário)
+function htmlEdicao(tipo, id, valor, idPost) {
+  const rid = (tipo === 'post' ? 'p' : 'c') + id;
+  const campo = tipo === 'post'
+    ? `<textarea class="fof-edit-campo" data-rid="${rid}" maxlength="280">${esc(valor)}</textarea>`
+    : `<input type="text" class="fof-edit-campo" data-rid="${rid}" maxlength="200" value="${esc(valor).replace(/"/g, '&quot;')}">`;
+  return `
+    <div class="fof-edit">
+      ${campo}
+      <div class="fof-edit-acoes">
+        <button class="fof-btn-sec" data-acao="cancelar-edicao" data-tipo="${tipo}" data-id="${id}" data-post="${idPost || ''}">Cancelar</button>
+        <button class="fof-btn" data-acao="salvar-edicao" data-tipo="${tipo}" data-id="${id}" data-post="${idPost || ''}">Salvar</button>
+      </div>
+    </div>`;
+}
+
+// Guarda o que a pessoa já digitou numa edição antes de redesenhar
+function guardarRascunhos(raiz) {
+  raiz.querySelectorAll('.fof-edit-campo[data-rid]').forEach((c) => { rascunhos[c.dataset.rid] = c.value; });
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+function tempo(iso) {
+  const seg = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (seg < 60) return 'agora';
+  const min = Math.floor(seg / 60);
+  if (min < 60) return min + ' min';
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + ' h';
+  const d = Math.floor(h / 24);
+  return d === 1 ? 'ontem' : d + ' dias';
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('visivel');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visivel'), 3500);
+}
+
+async function chamar(caminho, metodo, corpo) {
+  const resp = await fetch(API_BASE + caminho, {
+    method: metodo || 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  let dados = {};
+  try { dados = await resp.json(); } catch (e) {}
+  if (!resp.ok) throw new Error(dados.erro || 'Algo deu errado. Tenta de novo.');
+  return dados;
+}
+
+/* ---------- renderização ---------- */
+function htmlCard(f) {
+  return `
+    <div class="fof-top">
+      <span class="fof-tempo">${tempo(f.criado_em)}${f.editado ? ' · editado' : ''}</span>
+      <button class="fof-menu" data-acao="menu" data-tipo="post" data-id="${f.id}" data-meu="${f.meu ? 1 : 0}" aria-label="Mais opções">⋯</button>
+    </div>
+    ${editandoPost.has(f.id)
+      ? htmlEdicao('post', f.id, rascunhos['p' + f.id] != null ? rascunhos['p' + f.id] : f.texto)
+      : '<div class="fof-texto">' + esc(f.texto) + '</div>'}
+    <div class="fof-rodape">
+      <div class="fof-reacoes">
+        ${REACOES.map(([t, e]) => `
+          <button class="rea ${f.minha_reacao === t ? 'on' : ''}" data-acao="reagir" data-tipo="${t}" data-id="${f.id}">${e} <b>${f[t]}</b></button>
+        `).join('')}
+      </div>
+      <button class="fof-com" data-acao="comentarios" data-id="${f.id}">💬 ${f.comentarios}</button>
+    </div>
+    <div class="fof-coments" id="com-${f.id}"></div>
+  `;
+}
+
+function criarCard(f) {
+  const el = document.createElement('div');
+  el.className = 'fof-card';
+  el.id = 'fof-' + f.id;
+  el.innerHTML = htmlCard(f);
+  return el;
+}
+
+function redesenharCard(id) {
+  const f = posts.find((p) => p.id === id);
+  const el = document.getElementById('fof-' + id);
+  if (!f || !el) return;
+  guardarRascunhos(el);
+  el.innerHTML = htmlCard(f);
+  if (comentariosAbertos[id]) desenharComentarios(id);
+}
+
+function desenharLista() {
+  const lista = document.getElementById('lista');
+  if (posts.length === 0) {
+    lista.innerHTML = '<div class="fof-estado">Ainda não tem nada por aqui. Seja o primeiro 👀</div>';
+  } else {
+    lista.innerHTML = '';
+    posts.forEach((f) => {
+      lista.appendChild(criarCard(f));
+      if (comentariosAbertos[f.id]) desenharComentarios(f.id);
+    });
+  }
+  document.getElementById('btnMais').style.display = (!fim && posts.length > 0) ? 'block' : 'none';
+}
+
+function desenharComentarios(id) {
+  const box = document.getElementById('com-' + id);
+  if (!box) return;
+  const lista = comentariosAbertos[id] || [];
+  const antigo = box.querySelector('.fof-coment-form input');
+  const valorDigitado = antigo ? antigo.value : '';
+  guardarRascunhos(box);
+  box.innerHTML = `
+    ${lista.length === 0 ? '<div class="fof-coment-vazio">Nenhum comentário ainda. Comenta aí 😏</div>' : ''}
+    ${lista.map((c) => `
+      <div class="fof-coment">
+        <div class="fof-top">
+          <span class="fof-tempo">${tempo(c.criado_em)}${c.editado ? ' · editado' : ''}</span>
+          <button class="fof-menu" data-acao="menu" data-tipo="comentario" data-id="${c.id}" data-post="${id}" data-meu="${c.meu ? 1 : 0}" aria-label="Mais opções">⋯</button>
+        </div>
+        ${editandoCom.has(c.id)
+          ? htmlEdicao('comentario', c.id, rascunhos['c' + c.id] != null ? rascunhos['c' + c.id] : c.texto, id)
+          : '<p>' + esc(c.texto) + '</p>'}
+      </div>
+    `).join('')}
+    <div class="fof-coment-form">
+      <input type="text" id="cin-${id}" maxlength="200" placeholder="Escreve um comentário..." value="${esc(valorDigitado).replace(/"/g, '&quot;')}">
+      <button class="fof-btn" data-acao="enviar-comentario" data-id="${id}">Enviar</button>
+    </div>
+  `;
+}
+
+/* ---------- carregar ---------- */
+async function carregar(reset) {
+  if (carregandoLista) return;
+  carregandoLista = true;
+  try {
+    let url = '/fofocas?device_id=' + encodeURIComponent(deviceId);
+    if (!reset && posts.length > 0) url += '&antes=' + posts[posts.length - 1].id;
+    const novas = await chamar(url);
+    fim = novas.length < 20;
+    posts = reset ? novas : posts.concat(novas);
+    desenharLista();
+  } catch (e) {
+    if (posts.length === 0) {
+      document.getElementById('lista').innerHTML =
+        '<div class="fof-estado">Não foi possível carregar. Tenta recarregar a página.</div>';
+    } else {
+      toast(e.message);
+    }
+  } finally {
+    carregandoLista = false;
+  }
+}
+
+/* ---------- postar ---------- */
+const campoTexto = document.getElementById('texto');
+const btnPostar = document.getElementById('btnPostar');
+
+campoTexto.addEventListener('input', () => {
+  document.getElementById('contador').textContent = campoTexto.value.length + '/280';
+  btnPostar.disabled = campoTexto.value.trim().length < 5;
+});
+
+btnPostar.addEventListener('click', async () => {
+  const texto = campoTexto.value.trim();
+  if (texto.length < 5) return;
+  btnPostar.disabled = true;
+  try {
+    const nova = await chamar('/fofocas', 'POST', { device_id: deviceId, texto });
+    posts.unshift(nova);
+    campoTexto.value = '';
+    document.getElementById('contador').textContent = '0/280';
+    desenharLista();
+  } catch (e) {
+    toast(e.message);
+    btnPostar.disabled = campoTexto.value.trim().length < 5;
+  }
+});
+
+document.getElementById('btnMais').addEventListener('click', () => carregar(false));
+
+/* ---------- reagir / comentar / menu ---------- */
+async function reagir(id, tipo) {
+  const f = posts.find((p) => p.id === id);
+  if (!f) return;
+  const antes = { fogo: f.fogo, riso: f.riso, susto: f.susto, minha_reacao: f.minha_reacao };
+  if (f.minha_reacao) f[f.minha_reacao] = Math.max(0, f[f.minha_reacao] - 1);
+  if (f.minha_reacao === tipo) {
+    f.minha_reacao = null;
+  } else {
+    f[tipo] += 1;
+    f.minha_reacao = tipo;
+  }
+  redesenharCard(id);
+  try {
+    await chamar('/fofocas/' + id + '/reagir', 'POST', { device_id: deviceId, tipo });
+  } catch (e) {
+    Object.assign(f, antes);
+    redesenharCard(id);
+    toast(e.message);
+  }
+}
+
+async function alternarComentarios(id) {
+  if (comentariosAbertos[id]) {
+    delete comentariosAbertos[id];
+    const box = document.getElementById('com-' + id);
+    if (box) box.innerHTML = '';
+    return;
+  }
+  comentariosAbertos[id] = [];
+  desenharComentarios(id);
+  try {
+    comentariosAbertos[id] = await chamar('/fofocas/' + id + '/comentarios?device_id=' + encodeURIComponent(deviceId));
+    desenharComentarios(id);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function enviarComentario(id) {
+  const input = document.getElementById('cin-' + id);
+  if (!input) return;
+  const texto = input.value.trim();
+  if (texto.length < 2) return;
+  try {
+    const novo = await chamar('/fofocas/' + id + '/comentarios', 'POST', { device_id: deviceId, texto });
+    (comentariosAbertos[id] = comentariosAbertos[id] || []).push(novo);
+    const f = posts.find((p) => p.id === id);
+    if (f) f.comentarios += 1;
+    input.value = '';
+    redesenharCard(id);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function fecharMenu() {
+  document.getElementById('sheetFundo').classList.remove('aberto');
+}
+
+function abrirMenu(tipo, id, meu, idPost) {
+  const sheet = document.getElementById('sheet');
+  if (meu) {
+    sheet.innerHTML = `
+      <button data-s="editar">✏️  Editar</button>
+      <button data-s="apagar">🗑  Apagar</button>
+      <button class="cancelar" data-s="cancelar">Cancelar</button>`;
+  } else {
+    sheet.innerHTML = `
+      <h3>Denunciar: qual o motivo?</h3>
+      ${MOTIVOS.map((m, i) => `<button data-s="denunciar" data-m="${i}">🚩  ${m}</button>`).join('')}
+      <button class="cancelar" data-s="cancelar">Cancelar</button>`;
+  }
+  sheet.dataset.tipo = tipo;
+  sheet.dataset.id = id;
+  sheet.dataset.post = idPost || '';
+  document.getElementById('sheetFundo').classList.add('aberto');
+}
+
+async function denunciar(tipo, id, motivo) {
+  try {
+    const rota = tipo === 'post' ? '/fofocas/' + id + '/denunciar' : '/fofocas/comentarios/' + id + '/denunciar';
+    await chamar(rota, 'POST', { device_id: deviceId, motivo });
+    toast('Denúncia enviada. Obrigado!');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function apagar(tipo, id, idPost) {
+  if (!confirm('Apagar? Isso não pode ser desfeito.')) return;
+  try {
+    if (tipo === 'post') {
+      await chamar('/fofocas/' + id + '?device_id=' + encodeURIComponent(deviceId), 'DELETE');
+      posts = posts.filter((p) => p.id !== id);
+      delete comentariosAbertos[id];
+      desenharLista();
+    } else {
+      await chamar('/fofocas/comentarios/' + id + '?device_id=' + encodeURIComponent(deviceId), 'DELETE');
+      const pid = parseInt(idPost, 10);
+      comentariosAbertos[pid] = (comentariosAbertos[pid] || []).filter((c) => c.id !== id);
+      const f = posts.find((p) => p.id === pid);
+      if (f) f.comentarios = Math.max(0, f.comentarios - 1);
+      redesenharCard(pid);
+    }
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ---------- editar ---------- */
+function iniciarEdicao(tipo, id, idPost) {
+  if (tipo === 'post') {
+    editandoPost.add(id);
+    redesenharCard(id);
+    const campo = document.querySelector('#fof-' + id + ' > .fof-edit .fof-edit-campo');
+    if (campo) { campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }
+  } else {
+    const pid = parseInt(idPost, 10);
+    editandoCom.add(id);
+    redesenharCard(pid);
+    const campo = document.querySelector('#com-' + pid + ' .fof-edit-campo');
+    if (campo) campo.focus();
+  }
+}
+
+function cancelarEdicao(tipo, id, idPost) {
+  // redesenha antes de apagar o rascunho (o redesenho guarda o que está digitado)
+  if (tipo === 'post') {
+    editandoPost.delete(id);
+    redesenharCard(id);
+    delete rascunhos['p' + id];
+  } else {
+    editandoCom.delete(id);
+    redesenharCard(parseInt(idPost, 10));
+    delete rascunhos['c' + id];
+  }
+}
+
+async function salvarEdicao(botao, tipo, id, idPost) {
+  const campo = botao.closest('.fof-edit').querySelector('.fof-edit-campo');
+  const texto = campo.value.trim();
+  if (texto.length < (tipo === 'post' ? 5 : 2)) { toast('Escreve um pouquinho mais 😅'); return; }
+  botao.disabled = true;
+  try {
+    if (tipo === 'post') {
+      const r = await chamar('/fofocas/' + id, 'PUT', { device_id: deviceId, texto });
+      const f = posts.find((p) => p.id === id);
+      if (f) { f.texto = r.texto; f.editado = true; }
+      editandoPost.delete(id);
+      redesenharCard(id);
+      delete rascunhos['p' + id];
+    } else {
+      const pid = parseInt(idPost, 10);
+      const r = await chamar('/fofocas/comentarios/' + id, 'PUT', { device_id: deviceId, texto });
+      const c = (comentariosAbertos[pid] || []).find((x) => x.id === id);
+      if (c) { c.texto = r.texto; c.editado = true; }
+      editandoCom.delete(id);
+      redesenharCard(pid);
+      delete rascunhos['c' + id];
+    }
+  } catch (e) {
+    toast(e.message);
+    botao.disabled = false;
+  }
+}
+
+// Cliques dos cards (delegação: funciona mesmo com os cards sendo redesenhados)
+document.getElementById('lista').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('[data-acao]');
+  if (!btn) return;
+  const acao = btn.dataset.acao;
+  const id = parseInt(btn.dataset.id, 10);
+  if (acao === 'reagir') reagir(id, btn.dataset.tipo);
+  else if (acao === 'comentarios') alternarComentarios(id);
+  else if (acao === 'enviar-comentario') enviarComentario(id);
+  else if (acao === 'salvar-edicao') salvarEdicao(btn, btn.dataset.tipo, id, btn.dataset.post);
+  else if (acao === 'cancelar-edicao') cancelarEdicao(btn.dataset.tipo, id, btn.dataset.post);
+  else if (acao === 'menu') abrirMenu(btn.dataset.tipo, id, btn.dataset.meu === '1', btn.dataset.post);
+});
+
+// Enter no campo de comentário envia
+document.getElementById('lista').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target.id || !ev.target.id.startsWith('cin-')) return;
+  enviarComentario(parseInt(ev.target.id.slice(4), 10));
+});
+
+// Cliques do menu de denunciar/apagar
+document.getElementById('sheetFundo').addEventListener('click', (ev) => {
+  const sheet = document.getElementById('sheet');
+  const btn = ev.target.closest('[data-s]');
+  if (!btn) { if (ev.target.id === 'sheetFundo') fecharMenu(); return; }
+  const tipo = sheet.dataset.tipo;
+  const id = parseInt(sheet.dataset.id, 10);
+  const idPost = sheet.dataset.post;
+  const acao = btn.dataset.s;
+  fecharMenu();
+  if (acao === 'denunciar') denunciar(tipo, id, MOTIVOS[parseInt(btn.dataset.m, 10)]);
+  else if (acao === 'apagar') apagar(tipo, id, idPost);
+  else if (acao === 'editar') iniciarEdicao(tipo, id, idPost);
+});
+
+carregar(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — DivinópolisTem</title>
+<style>
+  body {
+    background: #17111d;
+    color: #f3e9dd;
+    font-family: -apple-system, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+  .card {
+    background: #241b2c;
+    border: 1px solid #362a41;
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 460px;
+    width: 100%;
+  }
+  h1 { font-size: 20px; margin: 0 0 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px;
+    text-align: center;
+    border-radius: 10px;
+    background: #17111d;
+    border: 1px solid #362a41;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: #bba9a0;
+  }
+  .tab.active { background: #e8a33d; color: #1a0f14; border-color: #e8a33d; }
+  .painel { display: none; }
+  .painel.active { display: block; }
+  label { display: block; font-size: 13px; margin: 16px 0 6px; color: #bba9a0; }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #362a41;
+    background: #17111d;
+    color: #f3e9dd;
+    font-size: 15px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  button.acao {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #e8a33d;
+    color: #1a0f14;
+    font-weight: 800;
+    font-size: 14.5px;
+    cursor: pointer;
+  }
+  button.acao:disabled { opacity: 0.6; }
+  #resultadoBusca, #resultadoLiberar, #resultadoCriar, #resultadoDenuncias {
+    margin-top: 18px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .ok { color: #6fcf97; }
+  .erro { color: #eb5757; }
+  .resultado-item {
+    background: #17111d;
+    border: 1px solid #362a41;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .resultado-item:hover { border-color: #e8a33d; }
+  .resultado-info { flex: 1; cursor: pointer; min-width: 0; }
+  .resultado-nome { font-weight: 700; }
+  .resultado-meta { color: #bba9a0; font-size: 11.5px; margin-top: 2px; }
+  .resultado-num { color: #e8a33d; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .btn-excluir {
+    flex-shrink: 0;
+    background: none;
+    border: 1px solid #eb5757;
+    color: #eb5757;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-excluir:hover { background: #eb5757; color: #fff; }
+
+  /* Denúncias */
+  .btn-atualizar {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #362a41;
+    background: transparent;
+    color: #f3e9dd;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .denuncia-card {
+    background: #17111d;
+    border: 1px solid #362a41;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .denuncia-titulo { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .denuncia-sub { color: #bba9a0; font-size: 12px; margin-bottom: 8px; }
+  .denuncia-motivo {
+    background: #241b2c;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .btn-liberar {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #6fcf97;
+    color: #0b1f10;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .vazio { color: #bba9a0; font-size: 13px; text-align: center; padding: 16px 0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🛠️ Admin — DivinópolisTem</h1>
+
+    <div style="text-align:center; color:#e8a33d; font-size:14px; font-weight:700; margin-bottom:16px;" id="totalCadastros">
+      Carregando total de cadastros...
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabBusca" onclick="mudarAba('busca')">🔍 Buscar nº</div>
+      <div class="tab" id="tabLiberar" onclick="mudarAba('liberar')">🎁 Liberar grátis</div>
+      <div class="tab" id="tabCriar" onclick="mudarAba('criar')">➕ Criar cadastro</div>
+      <div class="tab" id="tabDenuncias" onclick="mudarAba('denuncias')">🚩 Denúncias</div>
+      <div class="tab" id="tabFofocas" onclick="mudarAba('fofocas')">🗣️ Fofocas</div>
+      <div class="tab" id="tabVencidos" onclick="mudarAba('vencidos')">⏳ Vencidos</div>
+      <div class="tab" id="tabAnuncios" onclick="mudarAba('anuncios')">📢 Anúncios</div>
+      <div class="tab" id="tabAberturas" onclick="mudarAba('aberturas')">📈 Acessos</div>
+      <div class="tab" id="tabAvisos" onclick="mudarAba('avisos')">🔔 Avisos</div>
+    </div>
+
+    <!-- ABA: BUSCAR POR NOME -->
+    <div class="painel active" id="painelBusca">
+      <label>Senha</label>
+      <input type="password" id="senhaBusca" placeholder="Senha do painel">
+
+      <label>Nome do negócio ou pessoa</label>
+      <input type="text" id="nomeBusca" placeholder="Ex: Sandra">
+
+      <button class="acao" id="btnBuscar" onclick="buscarNome()">Buscar</button>
+
+      <div id="resultadoBusca"></div>
+    </div>
+
+    <!-- ABA: LIBERAR GRÁTIS -->
+    <div class="painel" id="painelLiberar">
+      <label>Senha</label>
+      <input type="password" id="senhaLiberar" placeholder="Senha do painel">
+
+      <label>Número do perfil</label>
+      <input type="number" id="idLiberar" placeholder="Ex: 12">
+
+      <label>Quantos dias liberar</label>
+      <input type="number" id="diasLiberar" value="30">
+
+      <button class="acao" id="btnLiberar" onclick="liberarGratis()">Liberar grátis</button>
+
+      <div id="resultadoLiberar"></div>
+
+      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+
+      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Liberar TODOS de uma vez</h2>
+      <p style="font-size:12px; color:#bba9a0; margin:4px 0 12px;">
+        Ativa a assinatura de todos os cadastros existentes. Útil enquanto o app tem poucos usuários.
+      </p>
+
+      <label>Quantos dias liberar (todos)</label>
+      <input type="number" id="diasLiberarTodos" value="30">
+
+      <button class="acao" id="btnLiberarTodos" onclick="liberarGratisTodos()" style="background:#c0392b;">
+        Liberar TODOS grátis
+      </button>
+
+      <div id="resultadoLiberarTodos"></div>
+    </div>
+
+    <!-- ABA: CRIAR CADASTRO SEM SMS -->
+    <div class="painel" id="painelCriar">
+      <label>Senha</label>
+      <input type="password" id="senhaCriar" placeholder="Senha do painel">
+
+      <label>Nome do negócio *</label>
+      <input type="text" id="nomeCriar" placeholder="Ex: Ateliê da Sandra">
+
+      <label>Categoria *</label>
+      <select id="categoriaCriar"></select>
+
+      <label>Bairro *</label>
+      <input type="text" id="bairroCriar" placeholder="Ex: Centro">
+
+      <label>WhatsApp (com DDD) *</label>
+      <input type="text" id="whatsappCriar" placeholder="37999999999">
+
+      <label>Descrição (opcional)</label>
+      <textarea id="descricaoCriar" placeholder="Fale um pouco sobre o trabalho..."></textarea>
+
+      <label>Horário de funcionamento (opcional)</label>
+      <input type="text" id="horarioCriar" placeholder="Seg a sex, 8h às 18h">
+
+      <label>Instagram (opcional)</label>
+      <input type="text" id="instagramCriar" placeholder="https://instagram.com/...">
+
+      <label>Site (opcional)</label>
+      <input type="text" id="siteCriar" placeholder="https://meusite.com.br">
+
+      <button class="acao" id="btnCriar" onclick="criarCadastro()">Criar cadastro</button>
+
+      <div id="resultadoCriar"></div>
+    </div>
+
+    <!-- ABA: DENÚNCIAS -->
+    <div class="painel" id="painelDenuncias">
+      <label>Senha</label>
+      <input type="password" id="senhaDenuncias" placeholder="Senha do painel">
+      <button class="btn-atualizar" onclick="carregarDenuncias()">🔄 Carregar denúncias</button>
+
+      <div id="resultadoDenuncias"></div>
+
+      <h2 style="font-size:14px; margin-top:20px; color:#e8a33d;">Perfis escondidos por denúncia</h2>
+      <div id="listaPerfisDenunciados"><div class="vazio">Carrega pra ver a lista.</div></div>
+
+      <h2 style="font-size:14px; margin-top:20px; color:#e8a33d;">Fofocas escondidas por denúncia</h2>
+      <div id="listaFofocasDenunciadas"><div class="vazio">Carrega pra ver a lista.</div></div>
+    </div>
+
+    <!-- ABA: FOFOCAS (ver tudo e apagar o que for ofensivo) -->
+    <div class="painel" id="painelFofocas">
+      <label>Senha</label>
+      <input type="password" id="senhaFofocas" placeholder="Senha do painel">
+      <button class="btn-atualizar" style="margin-top:12px;" onclick="carregarFofocasAdmin(true)">🔄 Carregar fofocas</button>
+
+      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+        Todas as fofocas, da mais nova pra mais antiga (inclusive as escondidas por denúncia).
+        Apague o que for ofensivo.
+      </p>
+
+      <div id="resultadoFofocasAdmin" style="margin-top:10px; font-size:13.5px;"></div>
+      <div id="listaFofocasAdmin"><div class="vazio">Carrega pra ver a lista.</div></div>
+    </div>
+
+    <!-- ABA: VENCIDOS -->
+    <div class="painel" id="painelVencidos">
+      <label>Senha</label>
+      <input type="password" id="senhaVencidos" placeholder="Senha do painel">
+      <button class="btn-atualizar" onclick="carregarVencidos()">🔄 Carregar vencidos</button>
+
+      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+        Cadastros que sumiram da busca por assinatura vencida. Escolha um pra liberar de novo, ou deixe vencido mesmo.
+      </p>
+
+      <div id="listaVencidos" style="margin-top:12px;"><div class="vazio">Carrega pra ver a lista.</div></div>
+    </div>
+
+    <!-- ABA: ACESSOS (quantas pessoas abriram o app por dia) -->
+    <div class="painel" id="painelAberturas">
+      <label>Senha</label>
+      <input type="password" id="senhaAberturas" placeholder="Senha do painel">
+      <button class="btn-atualizar" onclick="carregarAberturas()">🔄 Carregar acessos</button>
+
+      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+        Pessoas diferentes que abriram o app (ou o site, no iPhone/PC) em cada dia (últimos 30 dias). Quem abre várias vezes no mesmo dia conta 1.
+      </p>
+
+      <div id="listaAberturas" style="margin-top:12px;"><div class="vazio">Carrega pra ver.</div></div>
+    </div>
+
+    <!-- ABA: AVISOS DE VENCIMENTO (WhatsApp) -->
+    <div class="painel" id="painelAvisos">
+      <label>Senha</label>
+      <input type="password" id="senhaAvisos" placeholder="Senha do painel">
+      <button class="btn-atualizar" onclick="carregarAvisos()">🔄 Carregar</button>
+
+      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+        Manda WhatsApp pra quem tem assinatura do perfil ou anúncio de banner perto de vencer (3 dias antes) e depois que venceu. Cada aviso sai uma vez só, entre 9h e 19h.
+      </p>
+
+      <div id="statusAvisos" style="margin-top:12px; font-size:14px;"></div>
+      <button class="acao" id="btnToggleAvisos" onclick="alternarAvisos()" style="display:none;"></button>
+
+      <hr style="border:none; border-top:1px solid #3a2a20; margin:20px 0;">
+      <button class="acao" onclick="listaManualAvisos()">📲 Avisar pelo meu WhatsApp (lista)</button>
+      <div id="listaManualAvisos" style="margin-top:12px;"></div>
+
+      <button class="btn-atualizar" onclick="simularAvisos()">👀 Ver quem receberia agora (não envia)</button>
+      <button class="btn-atualizar" style="margin-top:8px;" onclick="enviarAvisosAgora()">📤 Enviar agora</button>
+
+      <label style="margin-top:16px;">Enviar teste para um número (DDD + número)</label>
+      <input type="tel" id="numeroTesteAviso" placeholder="31999999999">
+      <button class="btn-atualizar" onclick="testarAviso('assinatura')">Teste: aviso de assinatura</button>
+      <button class="btn-atualizar" style="margin-top:8px;" onclick="testarAviso('anuncio')">Teste: aviso de anúncio</button>
+
+      <div id="resultadoAvisos" style="margin-top:14px; font-size:13px; word-break:break-word;"></div>
+    </div>
+
+    <!-- ABA: ANÚNCIOS -->
+    <div class="painel" id="painelAnuncios">
+      <label>Senha</label>
+      <input type="password" id="senhaAnuncios" placeholder="Senha do painel">
+
+      <label>Valor mensal do anúncio</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="number" id="precoAnuncio" placeholder="19.90" step="0.01" style="flex:1;">
+        <button class="acao" style="width:auto; margin:0; padding:12px 16px;" onclick="salvarPrecoAnuncio()">Salvar</button>
+      </div>
+      <div id="resultadoPreco" style="margin-top:8px; font-size:12.5px;"></div>
+
+      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+
+      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Gerar link pra um cliente anunciar</h2>
+      <p style="font-size:12px; color:#bba9a0; margin:4px 0 12px;">
+        Cria um link único e protegido — o cliente sobe a própria imagem e paga por lá, sem precisar de senha.
+      </p>
+      <button class="acao" style="margin-top:0;" onclick="gerarLinkAnuncio()">🔗 Gerar link novo</button>
+      <div id="resultadoLinkAnuncio" style="margin-top:10px; font-size:13px; word-break:break-all;"></div>
+
+      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+
+      <label>Imagem do anúncio (cadastro manual, direto por você)</label>
+      <input type="file" id="imagemAnuncio" accept="image/*">
+
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="soImagemAnuncio" onchange="alternarSoImagem()" style="width:auto; margin:0;">
+        Só a imagem (sem contato nem link — ao tocar, não abre nada)
+      </label>
+
+      <div id="camposContatoAnuncio">
+      <label>WhatsApp de contato (com DDD)</label>
+      <input type="text" id="whatsappAnuncio" placeholder="37999999999">
+
+      <label>...ou Link (ex.: Play Store). Se preencher, o link tem prioridade</label>
+      <input type="text" id="linkAnuncio" placeholder="https://play.google.com/store/apps/details?id=com.divinopolistem">
+      </div>
+
+      <button class="acao" id="btnCriarAnuncio" onclick="criarAnuncio()">+ Adicionar anúncio</button>
+
+      <div id="resultadoAnuncio"></div>
+
+      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+
+      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Anúncios cadastrados (até 6 no carrossel)</h2>
+      <button class="btn-atualizar" onclick="carregarAnuncios()">🔄 Carregar anúncios</button>
+
+      <div id="listaAnuncios" style="margin-top:12px;"><div class="vazio">Carrega pra ver a lista.</div></div>
+    </div>
+  </div>
+
+<script>
+const CATEGORIAS = [
+  'Academia','Açougue','Advocacia','Bar','Barbeiro','Cabeleireiro',
+  'Chaveiro','Clínica','Confeitaria','Contabilidade','Costureira',
+  'Dentista','Depósito de Gás','Diarista','Eletricista','Encanador','Engenheiro','Estúdio de Beleza',
+  'Farmácia','Fotógrafo','Frete e Mudança','Fundições',
+  'Funilaria e Lanternagem','Jardineiro','Lanchonete','Lava Jato','Loja',
+  'Manicure','Marceneiro','Martelinho de Ouro','Mecânico',
+  'Oficina Mecânica','Padaria','Pedreiro','Personal Trainer','Pintor',
+  'Posto de Combustíveis','Professor Particular','Refrigeração',
+  'Restaurante','Saúde','Serralheria','Supermercado','Táxi',
+  'Técnico de Informática','Tecnologia','Transporte','Uber','Outro',
+];
+
+document.getElementById('categoriaCriar').innerHTML = CATEGORIAS.map(
+  c => `<option value="${c}">${c}</option>`
+).join('');
+
+(async () => {
+  try {
+    const resp = await fetch('/admin/total-cadastros');
+    const dados = await resp.json();
+    document.getElementById('totalCadastros').textContent =
+      `👥 ${dados.total} cadastro${dados.total === 1 ? '' : 's'} no total` +
+      ` · 🌐 ${dados.navegador ?? 0} pelo navegador · 📱 ${dados.app ?? 0} pelo app · 🛠️ ${dados.admin ?? 0} pelo admin`;
+  } catch {
+    document.getElementById('totalCadastros').textContent = '';
+  }
+})();
+
+(async () => {
+  try {
+    const resp = await fetch('/config/preco-anuncio');
+    const dados = await resp.json();
+    document.getElementById('precoAnuncio').value = dados.preco.toFixed(2);
+  } catch {
+    // mantém vazio, sem travar a página
+  }
+})();
+
+async function carregarAberturas() {
+  const senha = document.getElementById('senhaAberturas').value.trim();
+  const div = document.getElementById('listaAberturas');
+  if (!senha) {
+    div.innerHTML = '<span class="erro">Preenche a senha.</span>';
+    return;
+  }
+  div.innerHTML = '<div class="vazio">Carregando...</div>';
+  try {
+    const resp = await fetch('/admin/aberturas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) {
+      div.innerHTML = `<span class="erro">${dados.erro || 'Erro.'}</span>`;
+      return;
+    }
+    if (!dados.dias.length) {
+      div.innerHTML = '<div class="vazio">Ainda não tem acessos registrados.</div>';
+      return;
+    }
+    const max = Math.max(...dados.dias.map(d => d.pessoas));
+    div.innerHTML =
+      `<div style="font-size:13px; margin-bottom:12px;">👥 <b>${dados.unicos30}</b> pessoas diferentes nos últimos 30 dias</div>` +
+      dados.dias.map((d, i) => `
+        <div style="display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13px;">
+          <span style="width:86px; flex-shrink:0;">${i === 0 && d.dia === new Date().toLocaleDateString('pt-BR') ? 'Hoje' : d.dia}</span>
+          <div style="flex:1; background:#2a1d18; border-radius:4px; height:14px;">
+            <div style="width:${Math.max(2, d.pessoas / max * 100)}%; background:#e8a33d; height:100%; border-radius:4px;"></div>
+          </div>
+          <b style="width:40px; text-align:right;">${d.pessoas}</b>
+        </div>
+        <div style="font-size:11.5px; color:#bba9a0; margin:-2px 0 8px 96px;">📱 ${d.app} app · 🍎 ${d.iphone} iPhone · 🌐 ${d.site} PC/navegador</div>`).join('');
+  } catch {
+    div.innerHTML = '<span class="erro">Erro de conexão.</span>';
+  }
+}
+
+function mudarAba(aba) {
+  document.getElementById('tabBusca').classList.toggle('active', aba === 'busca');
+  document.getElementById('tabLiberar').classList.toggle('active', aba === 'liberar');
+  document.getElementById('tabCriar').classList.toggle('active', aba === 'criar');
+  document.getElementById('tabDenuncias').classList.toggle('active', aba === 'denuncias');
+  document.getElementById('tabFofocas').classList.toggle('active', aba === 'fofocas');
+  document.getElementById('tabVencidos').classList.toggle('active', aba === 'vencidos');
+  document.getElementById('tabAnuncios').classList.toggle('active', aba === 'anuncios');
+  document.getElementById('tabAberturas').classList.toggle('active', aba === 'aberturas');
+  document.getElementById('tabAvisos').classList.toggle('active', aba === 'avisos');
+  document.getElementById('painelAvisos').classList.toggle('active', aba === 'avisos');
+  document.getElementById('painelAberturas').classList.toggle('active', aba === 'aberturas');
+  document.getElementById('painelBusca').classList.toggle('active', aba === 'busca');
+  document.getElementById('painelLiberar').classList.toggle('active', aba === 'liberar');
+  document.getElementById('painelCriar').classList.toggle('active', aba === 'criar');
+  document.getElementById('painelDenuncias').classList.toggle('active', aba === 'denuncias');
+  document.getElementById('painelFofocas').classList.toggle('active', aba === 'fofocas');
+  document.getElementById('painelVencidos').classList.toggle('active', aba === 'vencidos');
+  document.getElementById('painelAnuncios').classList.toggle('active', aba === 'anuncios');
+}
+
+async function buscarNome() {
+  const senha = document.getElementById('senhaBusca').value.trim();
+  const nome = document.getElementById('nomeBusca').value.trim();
+  const resultado = document.getElementById('resultadoBusca');
+  const btn = document.getElementById('btnBuscar');
+
+  if (!senha || !nome) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha e o nome.</span>';
+    return;
+  }
+
+  btn.disabled = true;
+  resultado.textContent = 'Buscando...';
+
+  try {
+    const resp = await fetch('/admin/buscar-nome', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, nome })
+    });
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Erro ao buscar.'}</span>`;
+      return;
+    }
+
+    if (dados.length === 0) {
+      resultado.innerHTML = '<span class="erro">Nenhum resultado encontrado.</span>';
+      return;
+    }
+
+    resultado.innerHTML = dados.map(p => `
+      <div class="resultado-item">
+        <div class="resultado-info" onclick="usarNaAbaLiberar(${p.id})">
+          <div class="resultado-nome">${p.nome}</div>
+          <div class="resultado-meta">${p.categoria} · ${p.bairro} · ${p.assinatura_status}</div>
+        </div>
+        <div class="resultado-num">#${p.id}</div>
+        <button class="btn-excluir" style="background:#2563eb;" onclick="abrirGaleria(${p.id})">🖼️ Fotos</button>
+        <button class="btn-excluir" onclick="excluirPerfil(${p.id}, '${p.nome.replace(/'/g, "\\'")}')">🗑️ Excluir</button>
+      </div>
+      <div id="galeria-${p.id}" style="display:none; padding:8px 0;"></div>
+    `).join('');
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function abrirGaleria(id) {
+  const senha = document.getElementById('senhaBusca').value.trim();
+  const caixa = document.getElementById('galeria-' + id);
+  if (!senha) { alert('Preenche a senha antes.'); return; }
+  if (caixa.style.display === 'block') { caixa.style.display = 'none'; return; }
+  caixa.style.display = 'block';
+  caixa.textContent = 'Carregando fotos...';
+  try {
+    const resp = await fetch('/admin/galeria/listar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, id })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) { caixa.innerHTML = `<span class="erro">❌ ${dados.erro || 'Erro.'}</span>`; return; }
+    desenharGaleria(id, dados.galeria);
+  } catch (e) {
+    caixa.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+function desenharGaleria(id, fotos) {
+  const caixa = document.getElementById('galeria-' + id);
+  if (!fotos.length) { caixa.innerHTML = '<span class="erro">Esse perfil não tem fotos na galeria.</span>'; return; }
+  caixa.innerHTML = `<div style="font-size:12px; margin-bottom:6px;">${fotos.length} foto(s) na galeria — toque no ✕ para remover</div>` +
+    '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+    fotos.map((u, i) => `
+      <div style="position:relative;">
+        <img src="${u}" style="width:90px; height:90px; object-fit:cover; border-radius:8px;">
+        <button onclick="removerFotoGaleria(${id}, ${i})" style="position:absolute; top:-6px; right:-6px; width:26px; height:26px; border-radius:50%; border:none; background:#e53935; color:#fff; font-weight:700;">✕</button>
+      </div>`).join('') + '</div>';
+  caixa.dataset.fotos = JSON.stringify(fotos);
+}
+
+async function removerFotoGaleria(id, indice) {
+  const senha = document.getElementById('senhaBusca').value.trim();
+  const caixa = document.getElementById('galeria-' + id);
+  const url = JSON.parse(caixa.dataset.fotos || '[]')[indice];
+  if (!url || !confirm('Remover essa foto da galeria? Não dá pra desfazer.')) return;
+  try {
+    const resp = await fetch('/admin/galeria/remover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, id, url })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) { alert(`❌ ${dados.erro || 'Não foi possível remover.'}`); return; }
+    desenharGaleria(id, dados.galeria);
+  } catch (e) {
+    alert('❌ Erro de conexão com o servidor.');
+  }
+}
+
+let avisosAtivoAgora = false;
+async function chamarAvisos(rota, extra) {
+  const senha = document.getElementById('senhaAvisos').value.trim();
+  if (!senha) throw new Error('Preenche a senha.');
+  const resp = await fetch('/admin/avisos/' + rota, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ senha }, extra || {}))
+  });
+  const dados = await resp.json();
+  if (!resp.ok) throw new Error(dados.erro || 'Erro.');
+  return dados;
+}
+function mostrarAvisos(html) { document.getElementById('resultadoAvisos').innerHTML = html; }
+async function carregarAvisos() {
+  try {
+    const d = await chamarAvisos('status');
+    avisosAtivoAgora = d.ativo;
+    const btn = document.getElementById('btnToggleAvisos');
+    btn.style.display = 'block';
+    btn.textContent = d.ativo ? '⏸️ Desligar avisos' : '▶️ Ligar avisos';
+    document.getElementById('statusAvisos').innerHTML =
+      (d.ativo ? '<span class="ok">🟢 Avisos LIGADOS</span>' : '<span class="erro">🔴 Avisos DESLIGADOS</span>') +
+      '<br>' + (d.configurado ? '<span class="ok">WhatsApp configurado</span>' : '<span class="erro">WhatsApp ainda não configurado no servidor</span>') +
+      (d.ultimos.length ? '<div style="margin-top:8px; font-size:12px; color:#bba9a0;">Últimos envios:<br>' + d.ultimos.map(u => `${u.quando} — ${u.tipo} (${u.etapa})`).join('<br>') + '</div>' : '');
+  } catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
+}
+async function alternarAvisos() {
+  try { await chamarAvisos('alternar', { ativo: !avisosAtivoAgora }); await carregarAvisos(); }
+  catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
+}
+async function simularAvisos() {
+  mostrarAvisos('Calculando...');
+  try {
+    const d = await chamarAvisos('simular');
+    mostrarAvisos(d.total === 0 ? 'Ninguém para avisar agora.' :
+      `<b>${d.total} aviso(s) pendente(s):</b><br>` + d.lista.map(i => `• ${i.tipo === 'assinatura' ? 'Perfil' : 'Anúncio'} — ${i.nome} — ${i.situacao}${i.fone ? '' : ' <span class="erro">(sem WhatsApp válido)</span>'}`).join('<br>'));
+  } catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
+}
+async function enviarAvisosAgora() {
+  if (!confirm('Enviar agora os avisos pendentes por WhatsApp?')) return;
+  mostrarAvisos('Enviando...');
+  try {
+    const d = await chamarAvisos('enviar-agora');
+    mostrarAvisos(`✅ Enviados: ${d.enviados || 0} · Erros: ${d.erros || 0}${d.semFone ? ' · Sem número: ' + d.semFone : ''}` + (d.detalhes && d.detalhes.length ? '<br>' + d.detalhes.join('<br>') : ''));
+    carregarAvisos();
+  } catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
+}
+async function testarAviso(tipo) {
+  const numero = document.getElementById('numeroTesteAviso').value.trim();
+  if (!numero) { mostrarAvisos('<span class="erro">Digite o número do teste.</span>'); return; }
+  try { await chamarAvisos('teste', { numero, tipo }); mostrarAvisos('<span class="ok">✅ Mensagem de teste enviada.</span>'); }
+  catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
+}
+
+let avisosManual = [];
+async function listaManualAvisos() {
+  const caixa = document.getElementById('listaManualAvisos');
+  caixa.textContent = 'Carregando...';
+  try {
+    const d = await chamarAvisos('simular');
+    avisosManual = d.lista;
+    desenharListaManual();
+  } catch (e) { caixa.innerHTML = `<span class="erro">❌ ${e.message}</span>`; }
+}
+function desenharListaManual() {
+  const caixa = document.getElementById('listaManualAvisos');
+  if (!avisosManual.length) { caixa.innerHTML = '<span class="ok">✅ Ninguém para avisar agora.</span>'; return; }
+  caixa.innerHTML = `<div style="font-size:12px; margin-bottom:8px;">${avisosManual.length} pessoa(s) para avisar. Toque em <b>Abrir WhatsApp</b>, envie a mensagem e depois toque em <b>✔ Enviei</b>.</div>` +
+    avisosManual.map((i, n) => `
+      <div class="resultado-item" style="display:block; margin-bottom:8px;">
+        <div class="resultado-nome">${i.tipo === 'assinatura' ? '👤' : '📢'} ${i.nome}</div>
+        <div class="resultado-meta">${i.situacao}${i.fone ? '' : ' · <span class="erro">sem WhatsApp válido</span>'}</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          ${i.fone ? `<a class="btn-excluir" style="background:#25d366; text-decoration:none; text-align:center;" target="_blank" rel="noopener" href="https://wa.me/${i.fone}?text=${encodeURIComponent(i.texto)}">📲 Abrir WhatsApp</a>` : ''}
+          <button class="btn-excluir" style="background:#2563eb;" onclick="marcarEnviado(${n})">✔ Enviei</button>
+        </div>
+      </div>`).join('');
+}
+async function marcarEnviado(n) {
+  const i = avisosManual[n];
+  try {
+    await chamarAvisos('marcar', { tipo: i.tipo, ref_id: i.ref_id, etapa: i.etapa, vence_em: i.vence_em });
+    avisosManual.splice(n, 1);
+    desenharListaManual();
+  } catch (e) { alert('❌ ' + e.message); }
+}
+
+async function excluirPerfil(id, nome) {
+  const senha = document.getElementById('senhaBusca').value.trim();
+  if (!senha) {
+    alert('Preenche a senha antes de excluir.');
+    return;
+  }
+  if (!confirm(`Tem certeza que quer excluir o cadastro de "${nome}" (#${id})?\n\nEssa ação não pode ser desfeita.`)) return;
+
+  try {
+    const resp = await fetch('/admin/excluir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, id })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      alert(`✅ "${dados.nome}" foi excluído.`);
+      buscarNome(); // atualiza a lista
+    } else {
+      alert(`❌ ${dados.erro || 'Não foi possível excluir.'}`);
+    }
+  } catch (e) {
+    alert('❌ Erro de conexão com o servidor.');
+  }
+}
+
+function usarNaAbaLiberar(id) {
+  document.getElementById('idLiberar').value = id;
+  document.getElementById('senhaLiberar').value = document.getElementById('senhaBusca').value;
+  mudarAba('liberar');
+}
+
+async function liberarGratis() {
+  const senha = document.getElementById('senhaLiberar').value.trim();
+  const id = document.getElementById('idLiberar').value.trim();
+  const dias = document.getElementById('diasLiberar').value.trim() || '30';
+  const resultado = document.getElementById('resultadoLiberar');
+  const btn = document.getElementById('btnLiberar');
+
+  if (!senha || !id) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha e o número do perfil.</span>';
+    return;
+  }
+
+  btn.disabled = true;
+  resultado.textContent = 'Liberando...';
+
+  try {
+    const resp = await fetch('/admin/liberar-gratis', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, id, dias })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = `<span class="ok">✅ #${id} (${dados.nome || ''}) liberado até ${new Date(dados.assinatura_vence_em).toLocaleDateString('pt-BR')}.</span>`;
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível liberar.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function liberarGratisTodos() {
+  const senha = document.getElementById('senhaLiberar').value.trim();
+  const dias = document.getElementById('diasLiberarTodos').value.trim() || '30';
+  const resultado = document.getElementById('resultadoLiberarTodos');
+  const btn = document.getElementById('btnLiberarTodos');
+
+  if (!senha) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha ali em cima primeiro.</span>';
+    return;
+  }
+
+  const confirmar = confirm(`Tem certeza que quer liberar TODOS os cadastros grátis por ${dias} dias?`);
+  if (!confirmar) return;
+
+  btn.disabled = true;
+  resultado.textContent = 'Liberando todos...';
+
+  try {
+    const resp = await fetch('/admin/liberar-gratis-todos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, dias })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = `<span class="ok">✅ ${dados.total} cadastro(s) liberado(s) por ${dias} dias.</span>`;
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível liberar.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function criarCadastro() {
+  const senha = document.getElementById('senhaCriar').value.trim();
+  const nome = document.getElementById('nomeCriar').value.trim();
+  const categoria = document.getElementById('categoriaCriar').value;
+  const bairro = document.getElementById('bairroCriar').value.trim();
+  const whatsapp = document.getElementById('whatsappCriar').value.replace(/\D/g, '');
+  const resultado = document.getElementById('resultadoCriar');
+  const btn = document.getElementById('btnCriar');
+
+  if (!senha || !nome || !categoria || !bairro || !whatsapp) {
+    resultado.innerHTML = '<span class="erro">Preenche senha, nome, categoria, bairro e WhatsApp.</span>';
+    return;
+  }
+
+  btn.disabled = true;
+  resultado.textContent = 'Criando...';
+
+  try {
+    const resp = await fetch('/admin/criar-cadastro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        senha, nome, categoria, bairro, whatsapp,
+        descricao: document.getElementById('descricaoCriar').value.trim() || undefined,
+        horario_funcionamento: document.getElementById('horarioCriar').value.trim() || undefined,
+        instagram_url: document.getElementById('instagramCriar').value.trim() || undefined,
+        site_url: document.getElementById('siteCriar').value.trim() || undefined,
+      })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = `
+        <span class="ok">✅ Cadastro #${dados.id} criado! Manda esse link pro seu amigo:</span>
+        <div style="margin-top:8px; padding:10px; background:#17111d; border-radius:8px; word-break:break-all;">
+          ${window.location.origin}/perfil.html?id=${dados.id}
+        </div>`;
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível criar.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ============================================
+// DENÚNCIAS
+// ============================================
+let senhaAtualDenuncias = '';
+
+async function carregarDenuncias() {
+  const senha = document.getElementById('senhaDenuncias').value.trim();
+  const resultadoDiv = document.getElementById('resultadoDenuncias');
+  if (!senha) {
+    resultadoDiv.innerHTML = '<span class="erro">Preenche a senha.</span>';
+    return;
+  }
+  senhaAtualDenuncias = senha;
+  resultadoDiv.textContent = 'Carregando...';
+  try {
+    const resp = await fetch('/admin/denuncias/listar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) {
+      resultadoDiv.innerHTML = `<span class="erro">❌ ${dados.erro || 'Erro ao carregar.'}</span>`;
+      return;
+    }
+    resultadoDiv.innerHTML = '';
+    renderizarPerfisDenunciados(dados.perfis || []);
+    renderizarFofocasDenunciadas(dados.fofocas || []);
+  } catch (e) {
+    resultadoDiv.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+function renderizarPerfisDenunciados(perfis) {
+  const container = document.getElementById('listaPerfisDenunciados');
+  if (perfis.length === 0) {
+    container.innerHTML = '<div class="vazio">Nenhum perfil escondido no momento.</div>';
+    return;
+  }
+  container.innerHTML = perfis.map(p => `
+    <div class="denuncia-card">
+      <div class="denuncia-titulo">#${p.id} — ${p.nome}</div>
+      <div class="denuncia-sub">${p.denuncias.length} denúncia(s)</div>
+      ${p.denuncias.map(d => `<div class="denuncia-motivo">📌 ${d.motivo}</div>`).join('')}
+      <button class="btn-liberar" onclick="liberarPerfilDenunciado(${p.id})">✅ Foi engano, liberar</button>
+    </div>
+  `).join('');
+}
+
+async function liberarPerfilDenunciado(prestadorId) {
+  if (!confirm('Confirma que essa denúncia foi engano e quer liberar o perfil de volta?')) return;
+  try {
+    const resp = await fetch('/admin/denuncias/perfil/liberar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualDenuncias, prestador_id: prestadorId })
+    });
+    if (resp.ok) {
+      carregarDenuncias();
+    } else {
+      alert('Não foi possível liberar o perfil.');
+    }
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+
+// Fofocas e comentários escondidos (2+ denúncias). O texto é de usuário,
+// então passa por escape antes de ir pro HTML.
+function escaparTextoFofoca(s) {
+  const div = document.createElement('div');
+  div.textContent = s == null ? '' : String(s);
+  return div.innerHTML;
+}
+
+function renderizarFofocasDenunciadas(itens) {
+  const container = document.getElementById('listaFofocasDenunciadas');
+  if (itens.length === 0) {
+    container.innerHTML = '<div class="vazio">Nenhuma fofoca escondida no momento.</div>';
+    return;
+  }
+  container.innerHTML = itens.map(i => {
+    const denuncias = i.denuncias || [];
+    const rotulo = i.tipo === 'post' ? 'Fofoca' : 'Comentário (na fofoca #' + i.fofoca_id + ')';
+    return `
+    <div class="denuncia-card">
+      <div class="denuncia-titulo">${rotulo} #${i.id}</div>
+      <div class="denuncia-sub">${denuncias.length} denúncia(s)</div>
+      <div class="denuncia-motivo" style="white-space:pre-wrap;">💬 ${escaparTextoFofoca(i.texto)}</div>
+      ${denuncias.map(d => `<div class="denuncia-motivo">📌 ${escaparTextoFofoca(d.motivo)}</div>`).join('')}
+      <button class="btn-liberar" onclick="liberarFofocaDenunciada('${i.tipo}', ${i.id})">✅ Foi engano, liberar</button>
+      <button class="btn-excluir" onclick="excluirFofocaDenunciada('${i.tipo}', ${i.id})">🗑 Apagar de vez</button>
+    </div>`;
+  }).join('');
+}
+
+async function acaoFofocaDenunciada(rota, tipo, id, mensagemErro) {
+  try {
+    const resp = await fetch(rota, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualDenuncias, tipo, id })
+    });
+    if (resp.ok) {
+      carregarDenuncias();
+    } else {
+      alert(mensagemErro);
+    }
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+
+function liberarFofocaDenunciada(tipo, id) {
+  if (!confirm('Foi engano? Isso faz a fofoca voltar a aparecer no app.')) return;
+  acaoFofocaDenunciada('/admin/denuncias/fofoca/liberar', tipo, id, 'Não foi possível liberar.');
+}
+
+function excluirFofocaDenunciada(tipo, id) {
+  if (!confirm('Apagar de vez? Não dá pra desfazer.')) return;
+  acaoFofocaDenunciada('/admin/denuncias/fofoca/excluir', tipo, id, 'Não foi possível apagar.');
+}
+
+// ============================================
+// FOFOCAS (ver tudo e apagar o que for ofensivo)
+// ============================================
+let senhaAtualFofocas = '';
+let fofocasAdm = [];
+let fimFofocasAdm = false;
+const comentariosAdm = {}; // id da fofoca -> comentários (só os que o admin abriu)
+
+async function carregarFofocasAdmin(reset) {
+  const aviso = document.getElementById('resultadoFofocasAdmin');
+  const senha = document.getElementById('senhaFofocas').value.trim() || senhaAtualFofocas;
+  if (!senha) {
+    aviso.innerHTML = '<span class="erro">Preenche a senha.</span>';
+    return;
+  }
+  senhaAtualFofocas = senha;
+  aviso.textContent = 'Carregando...';
+  try {
+    const corpo = { senha };
+    if (!reset && fofocasAdm.length > 0) corpo.antes = fofocasAdm[fofocasAdm.length - 1].id;
+    const resp = await fetch('/admin/fofocas/listar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    });
+    const dados = await resp.json();
+    if (!resp.ok) {
+      aviso.innerHTML = `<span class="erro">❌ ${escaparTextoFofoca(dados.erro || 'Erro ao carregar.')}</span>`;
+      return;
+    }
+    aviso.textContent = '';
+    fimFofocasAdm = dados.length < 20;
+    if (reset) {
+      fofocasAdm = dados;
+      Object.keys(comentariosAdm).forEach(k => delete comentariosAdm[k]);
+    } else {
+      fofocasAdm = fofocasAdm.concat(dados);
+    }
+    renderizarFofocasAdmin();
+  } catch (e) {
+    aviso.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+function htmlComentariosAdmin(idFofoca) {
+  const lista = comentariosAdm[idFofoca];
+  if (!lista) return '';
+  if (lista.length === 0) return '<div class="vazio">Sem comentários.</div>';
+  return lista.map(c => `
+    <div class="resultado-item" style="margin-top:8px;">
+      <div class="resultado-info" style="cursor:default;">
+        <div style="white-space:pre-wrap; overflow-wrap:anywhere;">${escaparTextoFofoca(c.texto)}</div>
+        <div class="resultado-meta">${new Date(c.criado_em).toLocaleString('pt-BR')}${c.oculto ? ' · 🙈 escondido' : ''}${c.denuncias ? ' · 🚩 ' + c.denuncias : ''}</div>
+      </div>
+      <button class="btn-excluir" onclick="apagarFofocaAdmin('comentario', ${c.id}, ${idFofoca})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function renderizarFofocasAdmin() {
+  const container = document.getElementById('listaFofocasAdmin');
+  if (fofocasAdm.length === 0) {
+    container.innerHTML = '<div class="vazio">Nenhuma fofoca ainda.</div>';
+    return;
+  }
+  container.innerHTML = fofocasAdm.map(f => `
+    <div class="denuncia-card">
+      <div class="denuncia-titulo">Fofoca #${f.id}${f.oculto ? ' · 🙈 escondida' : ''}</div>
+      <div class="denuncia-sub">${new Date(f.criado_em).toLocaleString('pt-BR')} · 💬 ${f.comentarios} · 🚩 ${f.denuncias}${f.editado ? ' · editada' : ''}</div>
+      <div class="denuncia-motivo" style="white-space:pre-wrap; overflow-wrap:anywhere;">${escaparTextoFofoca(f.texto)}</div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-atualizar" style="flex:1;" onclick="verComentariosAdmin(${f.id})">💬 Comentários</button>
+        <button class="btn-excluir" style="padding:8px 14px;" onclick="apagarFofocaAdmin('post', ${f.id})">🗑 Apagar</button>
+      </div>
+      <div id="comadm-${f.id}">${htmlComentariosAdmin(f.id)}</div>
+    </div>
+  `).join('') + (fimFofocasAdm ? '' :
+    '<button class="btn-atualizar" style="margin-top:12px;" onclick="carregarFofocasAdmin(false)">Ver mais</button>');
+}
+
+async function verComentariosAdmin(idFofoca) {
+  // segundo toque fecha os comentários
+  if (comentariosAdm[idFofoca]) {
+    delete comentariosAdm[idFofoca];
+    document.getElementById('comadm-' + idFofoca).innerHTML = '';
+    return;
+  }
+  try {
+    const resp = await fetch('/admin/fofocas/comentarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualFofocas, fofoca_id: idFofoca })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) {
+      alert(dados.erro || 'Não foi possível carregar os comentários.');
+      return;
+    }
+    comentariosAdm[idFofoca] = dados;
+    document.getElementById('comadm-' + idFofoca).innerHTML = htmlComentariosAdmin(idFofoca);
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+
+async function apagarFofocaAdmin(tipo, id, idFofoca) {
+  const o = tipo === 'post' ? 'essa fofoca (e os comentários dela)' : 'esse comentário';
+  if (!confirm(`Apagar ${o}? Não dá pra desfazer.`)) return;
+  try {
+    const resp = await fetch('/admin/denuncias/fofoca/excluir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualFofocas, tipo, id })
+    });
+    if (!resp.ok) {
+      alert('Não foi possível apagar.');
+      return;
+    }
+    if (tipo === 'post') {
+      fofocasAdm = fofocasAdm.filter(f => f.id !== id);
+      delete comentariosAdm[id];
+    } else {
+      comentariosAdm[idFofoca] = (comentariosAdm[idFofoca] || []).filter(c => c.id !== id);
+      const f = fofocasAdm.find(x => x.id === idFofoca);
+      if (f) f.comentarios = Math.max(0, f.comentarios - 1);
+    }
+    renderizarFofocasAdmin();
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+
+// ============================================
+// VENCIDOS (cadastros escondidos da busca por assinatura vencida)
+// ============================================
+let senhaAtualVencidos = '';
+
+async function carregarVencidos() {
+  const senha = document.getElementById('senhaVencidos').value.trim();
+  const container = document.getElementById('listaVencidos');
+  if (!senha) {
+    container.innerHTML = '<span class="erro">Preenche a senha.</span>';
+    return;
+  }
+  senhaAtualVencidos = senha;
+  container.innerHTML = '<div class="vazio">Carregando...</div>';
+
+  try {
+    const resp = await fetch('/admin/vencidos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      container.innerHTML = `<span class="erro">❌ ${dados.erro || 'Erro ao carregar.'}</span>`;
+      return;
+    }
+
+    if (dados.length === 0) {
+      container.innerHTML = '<div class="vazio">Nenhum cadastro vencido no momento.</div>';
+      return;
+    }
+
+    container.innerHTML = dados.map(p => {
+      const venceu = p.assinatura_vence_em
+        ? new Date(p.assinatura_vence_em).toLocaleDateString('pt-BR')
+        : '—';
+      return `
+        <div class="resultado-item">
+          <div class="resultado-info">
+            <div class="resultado-nome">#${p.id} — ${p.nome}</div>
+            <div class="resultado-meta">${p.categoria} · ${p.bairro} · venceu em ${venceu}</div>
+          </div>
+          <button class="btn-liberar" style="width:auto; margin-top:0;" onclick="liberarVencido(${p.id})">✅ Liberar</button>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+async function liberarVencido(id) {
+  const dias = prompt('Liberar por quantos dias?', '30');
+  if (!dias) return;
+
+  try {
+    const resp = await fetch('/admin/liberar-gratis', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualVencidos, id, dias })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      alert(`✅ #${id} liberado até ${new Date(dados.assinatura_vence_em).toLocaleDateString('pt-BR')}.`);
+      carregarVencidos();
+    } else {
+      alert(`❌ ${dados.erro || 'Não foi possível liberar.'}`);
+    }
+  } catch (e) {
+    alert('❌ Erro de conexão com o servidor.');
+  }
+}
+
+// ============================================
+// ANÚNCIOS (carrossel)
+// ============================================
+let senhaAtualAnuncios = '';
+
+async function copiarLinkAnuncio() {
+  const texto = document.getElementById('linkGeradoTexto').textContent;
+  try {
+    await navigator.clipboard.writeText(texto);
+    alert('Link copiado! Agora é só colar e mandar pro cliente.');
+  } catch (e) {
+    // navegador antigo ou sem permissão de clipboard — seleciona o texto
+    // pra pessoa copiar manualmente (Ctrl+C) como alternativa
+    const range = document.createRange();
+    range.selectNode(document.getElementById('linkGeradoTexto'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    alert('Não deu pra copiar automático — o texto já está selecionado, aperta Ctrl+C.');
+  }
+}
+
+async function gerarLinkAnuncio() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const resultado = document.getElementById('resultadoLinkAnuncio');
+
+  if (!senha) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha ali em cima primeiro.</span>';
+    return;
+  }
+
+  senhaAtualAnuncios = senha;
+  resultado.textContent = 'Gerando...';
+
+  try {
+    const resp = await fetch('/admin/anuncios/gerar-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = `
+        <span class="ok">✅ Link gerado! Manda esse link pro cliente:</span>
+        <div style="margin-top:8px; padding:10px; background:#17111d; border-radius:8px; word-break:break-all;" id="linkGeradoTexto">${dados.link}</div>
+        <button class="btn-atualizar" style="margin-top:8px;" onclick="copiarLinkAnuncio()">📋 Copiar link</button>
+      `;
+      carregarAnuncios();
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível gerar o link.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+async function salvarPrecoAnuncio() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const preco = document.getElementById('precoAnuncio').value.trim();
+  const resultado = document.getElementById('resultadoPreco');
+
+  if (!senha || !preco) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha e o valor.</span>';
+    return;
+  }
+
+  senhaAtualAnuncios = senha;
+  resultado.textContent = 'Salvando...';
+
+  try {
+    const resp = await fetch('/admin/config/preco-anuncio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, preco })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = `<span class="ok">✅ Valor atualizado para R$ ${dados.preco.toFixed(2)}/mês.</span>`;
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível salvar.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+function alternarSoImagem() {
+  const so = document.getElementById('soImagemAnuncio').checked;
+  document.getElementById('camposContatoAnuncio').style.display = so ? 'none' : 'block';
+}
+
+async function criarAnuncio() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const arquivo = document.getElementById('imagemAnuncio').files[0];
+  const whatsapp = document.getElementById('whatsappAnuncio').value.trim();
+  const link = document.getElementById('linkAnuncio').value.trim();
+  const soImagem = document.getElementById('soImagemAnuncio').checked;
+  const resultado = document.getElementById('resultadoAnuncio');
+  const btn = document.getElementById('btnCriarAnuncio');
+
+  if (!senha || !arquivo || (!soImagem && !whatsapp && !link)) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha, a imagem e o WhatsApp ou o link (ou marque "Só a imagem").</span>';
+    return;
+  }
+
+  senhaAtualAnuncios = senha;
+  btn.disabled = true;
+  resultado.textContent = 'Enviando imagem...';
+
+  try {
+    const formData = new FormData();
+    formData.append('foto', arquivo);
+    const uploadResp = await fetch('/upload', { method: 'POST', body: formData });
+    const uploadDados = await uploadResp.json();
+    if (!uploadResp.ok) throw new Error(uploadDados.erro || 'Erro ao enviar imagem');
+
+    resultado.textContent = 'Salvando anúncio...';
+
+    const resp = await fetch('/admin/anuncios/criar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, imagem_url: uploadDados.url, whatsapp, link, so_imagem: soImagem })
+    });
+    const dados = await resp.json();
+
+    if (resp.ok) {
+      resultado.innerHTML = '<span class="ok">✅ Anúncio adicionado!</span>';
+      document.getElementById('imagemAnuncio').value = '';
+      document.getElementById('whatsappAnuncio').value = '';
+      document.getElementById('linkAnuncio').value = '';
+      document.getElementById('soImagemAnuncio').checked = false;
+      alternarSoImagem();
+      carregarAnuncios();
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível salvar.'}</span>`;
+    }
+  } catch (e) {
+    resultado.innerHTML = `<span class="erro">❌ ${e.message || 'Erro de conexão com o servidor.'}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function carregarAnuncios() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const container = document.getElementById('listaAnuncios');
+  if (!senha) {
+    container.innerHTML = '<span class="erro">Preenche a senha.</span>';
+    return;
+  }
+  senhaAtualAnuncios = senha;
+  container.innerHTML = '<div class="vazio">Carregando...</div>';
+
+  try {
+    const resp = await fetch('/admin/anuncios/listar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha })
+    });
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      container.innerHTML = `<span class="erro">❌ ${dados.erro || 'Erro ao carregar.'}</span>`;
+      return;
+    }
+
+    if (dados.length === 0) {
+      container.innerHTML = '<div class="vazio">Nenhum anúncio cadastrado ainda.</div>';
+      return;
+    }
+
+    container.innerHTML = dados.map(a => {
+      const pendente = a.status === 'aguardando_pagamento';
+      const thumb = a.imagem_url
+        ? `<img src="${a.imagem_url}" style="width:52px; height:36px; object-fit:cover; border-radius:6px; flex-shrink:0;">`
+        : `<div style="width:52px; height:36px; border-radius:6px; flex-shrink:0; background:#17111d; display:flex; align-items:center; justify-content:center; font-size:16px;">⏳</div>`;
+      const statusTexto = pendente
+        ? '🟡 Aguardando pagamento do cliente'
+        : (a.ativo ? '🟢 Ativo' : '⚪ Pausado');
+
+      return `
+        <div class="resultado-item">
+          ${thumb}
+          <div class="resultado-info" style="cursor:default;">
+            <div class="resultado-meta">${a.so_imagem ? '🖼️ só imagem · ' : (a.link ? '🔗 ' + escaparTextoFofoca(a.link) + ' · ' : (a.whatsapp ? '📱 ' + a.whatsapp + ' · ' : ''))}${statusTexto}</div>
+          </div>
+          ${!pendente ? `
+            <button class="btn-excluir" style="border-color:#e8a33d; color:#e8a33d;" onclick="alternarAnuncio(${a.id})">
+              ${a.ativo ? '⏸️ Pausar' : '▶️ Ativar'}
+            </button>
+          ` : ''}
+          <button class="btn-excluir" onclick="excluirAnuncio(${a.id})">🗑️</button>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+
+async function alternarAnuncio(id) {
+  try {
+    const resp = await fetch('/admin/anuncios/alternar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualAnuncios, id })
+    });
+    if (resp.ok) {
+      carregarAnuncios();
+    } else {
+      alert('Não foi possível alternar o anúncio.');
+    }
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+
+async function excluirAnuncio(id) {
+  if (!confirm('Tem certeza que quer excluir esse anúncio?')) return;
+  try {
+    const resp = await fetch('/admin/anuncios/excluir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: senhaAtualAnuncios, id })
+    });
+    if (resp.ok) {
+      carregarAnuncios();
+    } else {
+      alert('Não foi possível excluir o anúncio.');
+    }
+  } catch (e) {
+    alert('Erro de conexão com o servidor.');
+  }
+}
+</script>
+</body>
+</html>
