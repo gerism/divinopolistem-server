@@ -1,16 +1,16 @@
 /* DivinópolisTem — site (tema claro, igual ao app) */
 
 :root {
-  --bg: #eef3fb;
-  --bg-center: #f7faff;
+  --bg: #f1eefb;
+  --bg-center: #f9f7ff;
   --surface: #ffffff;
-  --surface2: #e8f0fe;
-  --line: #d3deef;
-  --spotlight: #1d4ed8;
-  --btn: #1d4ed8;
+  --surface2: #eee8fe;
+  --line: #dad3ef;
+  --spotlight: #621dd8;
+  --btn: #621dd8;
   --coral: #dc2626;
-  --cream: #0f1f3d;
-  --muted: #5b6b87;
+  --cream: #1c0f3d;
+  --muted: #675b87;
   --success: #16a34a;
 }
 
@@ -205,7 +205,7 @@ main {
   cursor: pointer;
   transition: transform .15s, border-color .15s;
 }
-.card { box-shadow: 0 1px 3px rgba(15,31,61,0.06); }
+.card { box-shadow: 0 1px 3px rgba(28,15,61,0.06); }
 .card:hover { border-color: var(--spotlight); transform: translateY(-1px); }
 
 .card-avatar {
@@ -232,7 +232,7 @@ main {
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(29, 78, 216, 0.10);
+  background: rgba(98,29,216, 0.10);
   color: var(--btn);
   flex-shrink: 0;
 }
@@ -295,7 +295,7 @@ main {
 .perfil-hero .fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(238,243,251,0.1), var(--bg) 92%);
+  background: linear-gradient(180deg, rgba(241,238,251,0.1), var(--bg) 92%);
 }
 .back-btn {
   position: absolute;
@@ -306,7 +306,7 @@ main {
   border-radius: 50%;
   background: rgba(255,255,255,0.85);
   color: var(--cream);
-  box-shadow: 0 1px 4px rgba(15,31,61,0.25);
+  box-shadow: 0 1px 4px rgba(28,15,61,0.25);
   display: flex;
   align-items: center;
   justify-content: center;

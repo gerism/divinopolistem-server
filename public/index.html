@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#621dd8">
 <title>DivinópolisTem — Prestadores de serviço em Divinópolis, MG</title>
 <script>
   // Quem acessa pelo Android é redirecionado direto pra Play Store,
@@ -28,14 +28,14 @@
 <meta property="og:description" content="Encontre prestadores de serviço e comércios locais em Divinópolis, MG.">
 <style>
   :root {
-    --azul: #1d4ed8; --azul-claro: #e8efff; --bg: #f4f8ff; --surface: #fff;
-    --line: #dbe5f5; --texto: #0f1f3d; --muted: #5b6b87; --vermelho: #dc2626;
-    --fundo: #f4f8ff;
+    --azul: #621dd8; --azul-claro: #f0e8ff; --bg: #f7f4ff; --surface: #fff;
+    --line: #e1dbf5; --texto: #1c0f3d; --muted: #675b87; --vermelho: #dc2626;
+    --fundo: #f7f4ff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: #e3ebf7; color: var(--texto);
+    background: #e8e3f7; color: var(--texto);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -57,13 +57,13 @@
   .topo-faixa a.cartao-vagas { flex: 1; min-width: 0; margin-left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.18); animation: pulsar 1.3s ease-in-out infinite; }
   .cartao-vagas .ic { width: 34px; height: 34px; border-radius: 10px; background: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; animation: acender 1.3s ease-in-out infinite; }
   .cartao-vagas .tx { display: flex; flex-direction: column; min-width: 0; }
-  .cartao-vagas .tt { font-size: 14px; font-weight: 900; color: #0f1f3d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cartao-vagas .st { font-size: 10.5px; font-weight: 700; color: #5b6b87; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cartao-vagas .tt { font-size: 14px; font-weight: 900; color: #1c0f3d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cartao-vagas .st { font-size: 10.5px; font-weight: 700; color: #675b87; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cartao-vagas .gr { color: #16a34a; font-weight: 900; }
   @keyframes pulsar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
   @keyframes acender { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
 
-  .carrossel { margin: 6px 16px 0; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(29,78,216,.25); }
+  .carrossel { margin: 6px 16px 0; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(98,29,216,.25); }
   .pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .pista::-webkit-scrollbar { display: none; }
   .pista .slide { flex: 0 0 100%; scroll-snap-align: start; display: block; }
@@ -74,16 +74,16 @@
 
   .busca-bloco { padding: 12px 16px 0; }
   .busca { display: flex; align-items: center; gap: 8px; height: 48px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
-  .sug { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,31,61,.12); }
-  .sug button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef3fb; background: #fff; padding: 9px 12px; font-family: inherit; cursor: pointer; }
+  .sug { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(28,15,61,.12); }
+  .sug button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1eefb; background: #fff; padding: 9px 12px; font-family: inherit; cursor: pointer; }
   .sug button:last-child { border-bottom: 0; }
-  .sug img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex: none; background: #eaf0ff; }
+  .sug img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex: none; background: #f1eaff; }
   .sug img.foto { border-radius: 50%; }
   .sug .tx { flex: 1; min-width: 0; }
   .sug .n { display: block; font-size: 14px; font-weight: 800; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sug .s { display: block; font-size: 12px; color: var(--muted, #5b6b87); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sug .seta { font-size: 20px; color: #5b6b87; }
-  .busca #limpar { border: 0; background: #e8efff; color: #1d4ed8; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 900; cursor: pointer; flex: none; padding: 0; }
+  .sug .s { display: block; font-size: 12px; color: var(--muted, #675b87); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sug .seta { font-size: 20px; color: #675b87; }
+  .busca #limpar { border: 0; background: #f0e8ff; color: #621dd8; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 900; cursor: pointer; flex: none; padding: 0; }
   .busca input { flex: 1; border: 0; outline: 0; background: none; font-size: 16px; color: var(--texto); font-family: inherit; min-width: 0; }
 
   .rotulo { margin: 16px 16px 8px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
@@ -115,28 +115,28 @@
 
   /* rodapé fixo */
   .rodape { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: flex; gap: 10px; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
-  .rodape a { flex: 1; text-align: center; padding: 12px 4px; border-radius: 12px; background: #eaf0ff; color: var(--azul); font-size: 12.5px; font-weight: 700; }
+  .rodape a { flex: 1; text-align: center; padding: 12px 4px; border-radius: 12px; background: #f1eaff; color: var(--azul); font-size: 12.5px; font-weight: 700; }
 
   /* ===== Efeito 3D ===== */
   /* Ícones das categorias: espessura embaixo, brilho em cima e "afunda" ao tocar */
   .cat .icone { position: relative; transition: transform .12s ease; }
-  .cat img { border-radius: 18px; filter: drop-shadow(0 4px 0 rgba(15,31,61,.22)) drop-shadow(0 9px 10px rgba(15,31,61,.18)); transition: filter .12s ease; }
+  .cat img { border-radius: 18px; filter: drop-shadow(0 4px 0 rgba(28,15,61,.22)) drop-shadow(0 9px 10px rgba(28,15,61,.18)); transition: filter .12s ease; }
   .cat .icone::after { content: ''; position: absolute; left: 4px; right: 4px; top: 4px; height: 26px; border-radius: 18px 18px 40% 40%; background: linear-gradient(to bottom, rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none; }
   .cat:hover .icone { transform: translateY(-2px); }
   .cat:active .icone { transform: translateY(3px); }
-  .cat:active img { filter: drop-shadow(0 1px 0 rgba(15,31,61,.22)) drop-shadow(0 3px 4px rgba(15,31,61,.15)); }
+  .cat:active img { filter: drop-shadow(0 1px 0 rgba(28,15,61,.22)) drop-shadow(0 3px 4px rgba(28,15,61,.15)); }
 
   /* Botões do rodapé */
-  .rodape a { background: linear-gradient(to bottom, #f3f7ff, #e2eaff); border: 1px solid #d3def5; box-shadow: 0 4px 0 #bfcdee, 0 6px 10px rgba(29,78,216,.12); transition: transform .1s ease, box-shadow .1s ease; }
-  .rodape a:active { transform: translateY(3px); box-shadow: 0 1px 0 #bfcdee, 0 2px 4px rgba(29,78,216,.12); }
+  .rodape a { background: linear-gradient(to bottom, #f7f3ff, #ece2ff); border: 1px solid #ded3f5; box-shadow: 0 4px 0 #cfbfee, 0 6px 10px rgba(98,29,216,.12); transition: transform .1s ease, box-shadow .1s ease; }
+  .rodape a:active { transform: translateY(3px); box-shadow: 0 1px 0 #cfbfee, 0 2px 4px rgba(98,29,216,.12); }
 
   /* Cartão de vagas no topo */
-  .topo-faixa a.cartao-vagas { background: linear-gradient(to bottom, #ffffff, #eef3ff); box-shadow: 0 4px 0 #9fb4e6, 0 8px 14px rgba(0,0,0,.22); }
-  .topo-faixa a.cartao-vagas:active { animation: none; transform: translateY(3px); box-shadow: 0 1px 0 #9fb4e6, 0 3px 6px rgba(0,0,0,.2); }
+  .topo-faixa a.cartao-vagas { background: linear-gradient(to bottom, #ffffff, #f4eeff); box-shadow: 0 4px 0 #b79fe6, 0 8px 14px rgba(0,0,0,.22); }
+  .topo-faixa a.cartao-vagas:active { animation: none; transform: translateY(3px); box-shadow: 0 1px 0 #b79fe6, 0 3px 6px rgba(0,0,0,.2); }
   .cartao-vagas .ic { background: linear-gradient(to bottom, #fbbf24, #f59e0b); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 0 #b45309; }
 
   /* Caixa de busca com leve profundidade */
-  .busca { box-shadow: inset 0 2px 3px rgba(15,31,61,.06), 0 2px 0 #dbe5f5; }
+  .busca { box-shadow: inset 0 2px 3px rgba(28,15,61,.06), 0 2px 0 #e1dbf5; }
 </style>
 </head>
 <body>
@@ -200,10 +200,10 @@
 </script>
 <script>
 const API_BASE = window.location.origin;
-const DADOS = {"nomes": ["Todos", "Academia", "Açougue", "Advocacia", "Bar", "Barbeiro", "Cabeleireiro", "Chaveiro", "Clínica", "Confeitaria", "Contabilidade", "Costureira", "Dentista", "Depósito de Gás", "Diarista", "Eletricista", "Encanador", "Engenheiro", "Estúdio de Beleza", "Farmácia", "Fotógrafo", "Frete e Mudança", "Fundições", "Funilaria e Lanternagem", "Jardineiro", "Lanchonete", "Lava Jato", "Loja", "Manicure", "Marceneiro", "Martelinho de Ouro", "Mecânico", "Oficina Mecânica", "Padaria", "Pedreiro", "Personal Trainer", "Pintor", "Posto de Combustíveis", "Professor Particular", "Refrigeração", "Restaurante", "Saúde", "Serralheria", "Supermercado", "Táxi", "Técnico de Informática", "Tecnologia", "Transporte", "Uber", "Outros"], "icons": {"Todos": "todos.png", "Outros": "outros.png", "Academia": "academia.png", "Açougue": "acougue.png", "Advocacia": "advocacia.png", "Bar": "bar.png", "Barbeiro": "barbeiro-poste-tesoura.png", "Cabeleireiro": "cabeleireiro2.png", "Chaveiro": "chaveiro.png", "Confeitaria": "confeitaria.png", "Costureira": "costureira.png", "Dentista": "dentista.png", "Diarista": "diarista.png", "Eletricista": "eletricista.png", "Encanador": "encanador.png", "Estúdio de Beleza": "estudio-de-beleza.png", "Farmácia": "farmacia.png", "Fotógrafo": "fotografo.png", "Frete e Mudança": "frete-e-mudanca.png", "Fundições": "fundicoes.png", "Jardineiro": "jardineiro.png", "Loja": "loja.png", "Manicure": "manicure.png", "Marceneiro": "marceneiro.png", "Mecânico": "mecanico.png", "Padaria": "padaria.png", "Pedreiro": "pedreiro.png", "Personal Trainer": "personal-trainer.png", "Pintor": "pintor.png", "Posto de Combustíveis": "posto-de-combustiveis.png", "Professor Particular": "professor-particular.png", "Refrigeração": "refrigeracao.png", "Serralheria": "serralheria2.png", "Supermercado": "supermercado.png", "Táxi": "taxi.png", "Técnico de Informática": "tecnico-de-informatica.png", "Tecnologia": "tecnologia.png", "Transporte": "transporte.png", "Uber": "uber.png", "Restaurante": "restaurante.png", "Saúde": "farmacia.png", "Clínica": "clinica.png", "Contabilidade": "contabilidade.png", "Martelinho de Ouro": "martelinho.png", "Lava Jato": "diarista.png", "Lanchonete": "lanchonete.png", "Funilaria e Lanternagem": "funilaria.png", "Oficina Mecânica": "oficina.png", "Depósito de Gás": "deposito-de-gas.png", "Engenheiro": "engenheiro.png"}, "cores": {"Todos": "#e8a33d", "Outros": "#64748b", "Academia": "#ef4444", "Açougue": "#be123c", "Advocacia": "#1e40af", "Bar": "#b45309", "Barbeiro": "#475569", "Cabeleireiro": "#e85d75", "Chaveiro": "#ca8a04", "Confeitaria": "#ec4899", "Costureira": "#a855f7", "Dentista": "#06b6d4", "Diarista": "#0ea5e9", "Eletricista": "#facc15", "Encanador": "#2563eb", "Estúdio de Beleza": "#d946ef", "Farmácia": "#14b8a6", "Fotógrafo": "#0891b2", "Frete e Mudança": "#ea580c", "Fundições": "#dc2626", "Jardineiro": "#16a34a", "Loja": "#7c3aed", "Manicure": "#f472b6", "Marceneiro": "#92400e", "Mecânico": "#3b82f6", "Padaria": "#f59e0b", "Pedreiro": "#f97316", "Personal Trainer": "#84cc16", "Pintor": "#8b5cf6", "Posto de Combustíveis": "#e11d48", "Professor Particular": "#4f46e5", "Refrigeração": "#38bdf8", "Serralheria": "#64748b", "Supermercado": "#22c55e", "Táxi": "#fbbf24", "Técnico de Informática": "#6366f1", "Tecnologia": "#0d9488", "Transporte": "#0284c7", "Uber": "#374151", "Restaurante": "#c2410c", "Saúde": "#10b981", "Clínica": "#0e7490", "Contabilidade": "#0f766e", "Martelinho de Ouro": "#4b5563", "Lava Jato": "#0369a1", "Lanchonete": "#d97706", "Funilaria e Lanternagem": "#9333ea", "Oficina Mecânica": "#2563eb", "Depósito de Gás": "#ea580c", "Engenheiro": "#475569"}};
+const DADOS = {"nomes": ["Todos", "Academia", "Açougue", "Advocacia", "Bar", "Barbeiro", "Cabeleireiro", "Chaveiro", "Clínica", "Confeitaria", "Contabilidade", "Costureira", "Dentista", "Depósito de Gás", "Diarista", "Eletricista", "Encanador", "Engenheiro", "Estúdio de Beleza", "Farmácia", "Fotógrafo", "Frete e Mudança", "Fundições", "Funilaria e Lanternagem", "Jardineiro", "Lanchonete", "Lava Jato", "Loja", "Manicure", "Marceneiro", "Martelinho de Ouro", "Mecânico", "Oficina Mecânica", "Padaria", "Pedreiro", "Personal Trainer", "Pintor", "Posto de Combustíveis", "Professor Particular", "Refrigeração", "Restaurante", "Saúde", "Serralheria", "Supermercado", "Táxi", "Técnico de Informática", "Tecnologia", "Transporte", "Uber", "Outros"], "icons": {"Todos": "todos.png", "Outros": "outros.png", "Academia": "academia.png", "Açougue": "acougue.png", "Advocacia": "advocacia.png", "Bar": "bar.png", "Barbeiro": "barbeiro-poste-tesoura.png", "Cabeleireiro": "cabeleireiro2.png", "Chaveiro": "chaveiro.png", "Confeitaria": "confeitaria.png", "Costureira": "costureira.png", "Dentista": "dentista.png", "Diarista": "diarista.png", "Eletricista": "eletricista.png", "Encanador": "encanador.png", "Estúdio de Beleza": "estudio-de-beleza.png", "Farmácia": "farmacia.png", "Fotógrafo": "fotografo.png", "Frete e Mudança": "frete-e-mudanca.png", "Fundições": "fundicoes.png", "Jardineiro": "jardineiro.png", "Loja": "loja.png", "Manicure": "manicure.png", "Marceneiro": "marceneiro.png", "Mecânico": "mecanico.png", "Padaria": "padaria.png", "Pedreiro": "pedreiro.png", "Personal Trainer": "personal-trainer.png", "Pintor": "pintor.png", "Posto de Combustíveis": "posto-de-combustiveis.png", "Professor Particular": "professor-particular.png", "Refrigeração": "refrigeracao.png", "Serralheria": "serralheria2.png", "Supermercado": "supermercado.png", "Táxi": "taxi.png", "Técnico de Informática": "tecnico-de-informatica.png", "Tecnologia": "tecnologia.png", "Transporte": "transporte.png", "Uber": "uber.png", "Restaurante": "restaurante.png", "Saúde": "farmacia.png", "Clínica": "clinica.png", "Contabilidade": "contabilidade.png", "Martelinho de Ouro": "martelinho.png", "Lava Jato": "diarista.png", "Lanchonete": "lanchonete.png", "Funilaria e Lanternagem": "funilaria.png", "Oficina Mecânica": "oficina.png", "Depósito de Gás": "deposito-de-gas.png", "Engenheiro": "engenheiro.png"}, "cores": {"Todos": "#e8a33d", "Outros": "#6d648b", "Academia": "#ef4444", "Açougue": "#be123c", "Advocacia": "#581eaf", "Bar": "#b45309", "Barbeiro": "#4f4769", "Cabeleireiro": "#e85d75", "Chaveiro": "#ca8a04", "Confeitaria": "#ec4899", "Costureira": "#a855f7", "Dentista": "#06b6d4", "Diarista": "#0e1ae9", "Eletricista": "#facc15", "Encanador": "#6425eb", "Estúdio de Beleza": "#d946ef", "Farmácia": "#14b8a6", "Fotógrafo": "#0891b2", "Frete e Mudança": "#ea580c", "Fundições": "#dc2626", "Jardineiro": "#16a34a", "Loja": "#7c3aed", "Manicure": "#f472b6", "Marceneiro": "#92400e", "Mecânico": "#6a3bf6", "Padaria": "#f59e0b", "Pedreiro": "#f97316", "Personal Trainer": "#84cc16", "Pintor": "#8b5cf6", "Posto de Combustíveis": "#e11d48", "Professor Particular": "#b446e5", "Refrigeração": "#3843f8", "Serralheria": "#6d648b", "Supermercado": "#22c55e", "Táxi": "#fbbf24", "Técnico de Informática": "#ba63f1", "Tecnologia": "#0d9488", "Transporte": "#0207c7", "Uber": "#3d3751", "Restaurante": "#c2410c", "Saúde": "#10b981", "Clínica": "#0e7490", "Contabilidade": "#0f766e", "Martelinho de Ouro": "#504b63", "Lava Jato": "#0305a1", "Lanchonete": "#d97706", "Funilaria e Lanternagem": "#9333ea", "Oficina Mecânica": "#6425eb", "Depósito de Gás": "#ea580c", "Engenheiro": "#4f4769"}};
 const NOMES = DADOS.nomes;
 const FIXAS = new Set(NOMES.filter(n => n !== 'Todos' && n !== 'Outros').map(norm));
-const AZUL = '#1d4ed8';
+const AZUL = '#621dd8';
 
 function norm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase(); }
 function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
@@ -232,7 +232,7 @@ function atualizarGrade() {
 
 function aplicarModo() {
   const c = modo ? cor(modo) : null;
-  document.documentElement.style.setProperty('--fundo', c ? c + '1F' : '#f4f8ff');
+  document.documentElement.style.setProperty('--fundo', c ? c + '1F' : '#f7f4ff');
   $('topo').classList.toggle('fixo', !modo);
   atualizarGrade();
   const barra = $('barraCat');

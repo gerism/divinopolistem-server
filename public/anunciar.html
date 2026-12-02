@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#621dd8">
 <title>Meu anúncio — DivinópolisTem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,14 +13,14 @@
 <link rel="stylesheet" href="/style.css">
 <style>
   :root {
-    --an-bg: #eef3fb;
+    --an-bg: #f1eefb;
     --an-surface: #ffffff;
-    --an-surface2: #e8f0fe;
-    --an-line: #d3deef;
-    --an-azul: #1d4ed8;
-    --an-azul2: #2f5fe0;
-    --an-texto: #0f1f3d;
-    --an-muted: #5b6b87;
+    --an-surface2: #eee8fe;
+    --an-line: #dad3ef;
+    --an-azul: #621dd8;
+    --an-azul2: #6f2fe0;
+    --an-texto: #1c0f3d;
+    --an-muted: #675b87;
     --an-ok: #16a34a;
     --an-ok-bg: #e7f7ec;
     --an-aviso: #b45309;
@@ -58,7 +58,7 @@
     border-radius: 22px;
     padding: 18px;
     margin-bottom: 14px;
-    box-shadow: 0 6px 22px rgba(29, 78, 216, 0.08);
+    box-shadow: 0 6px 22px rgba(98,29,216, 0.08);
   }
   .an-titulo { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
   .an-nota { font-size: 12.5px; color: var(--an-muted); line-height: 1.5; margin: 6px 0 0; }
@@ -111,7 +111,7 @@
   .an-drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .an-drop .an-drop-tag {
     position: absolute; right: 10px; bottom: 10px; z-index: 1;
-    background: rgba(15,31,61,0.75); color: #fff; font-size: 12px; font-weight: 700;
+    background: rgba(28,15,61,0.75); color: #fff; font-size: 12px; font-weight: 700;
     padding: 6px 10px; border-radius: 999px;
   }
   .an-drop input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
@@ -486,7 +486,7 @@ function htmlSeletor(imagemAtual) {
     <label>Imagem do anúncio</label>
     <p class="an-nota" style="margin:0 0 8px;">Tamanho ideal: <b>1200 x 515 pixels</b></p>
     <div id="cropWrap" style="display:none;">
-      <div id="cropContainer" style="width:100%; aspect-ratio:1200 / 515; border-radius:16px; overflow:hidden; position:relative; background:#0f1f3d; touch-action:none;">
+      <div id="cropContainer" style="width:100%; aspect-ratio:1200 / 515; border-radius:16px; overflow:hidden; position:relative; background:#1c0f3d; touch-action:none;">
         <img id="cropImage" alt="" style="position:absolute; top:0; left:0; transform-origin:0 0; cursor:grab; user-select:none; -webkit-user-drag:none;" draggable="false">
       </div>
       <p class="an-nota">Arraste pra posicionar e use o controle pra dar zoom. O quadro é exatamente o que vai aparecer no app.</p>
