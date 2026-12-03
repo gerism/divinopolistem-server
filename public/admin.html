@@ -331,6 +331,14 @@
       <label>Senha</label>
       <input type="password" id="senhaAnuncios" placeholder="Senha do painel">
 
+      <div style="border:1px solid #3a2a20; border-radius:12px; padding:14px; margin:6px 0 18px;">
+        <h2 style="font-size:14px; margin:0 0 6px; color:#e8a33d;">Site para o público</h2>
+        <p style="font-size:12px; color:#bba9a0; margin:0 0 10px;">Fechado: quem entra no site vê "Em breve". O app e o admin continuam funcionando.</p>
+        <div id="statusSite" style="font-size:14px; font-weight:700; margin-bottom:10px;">Carregando...</div>
+        <button class="acao" id="btnSite" style="margin:0;" onclick="alternarSite()" disabled>...</button>
+        <div id="resultadoSite" style="margin-top:8px; font-size:12.5px;"></div>
+      </div>
+
       <label>Valor mensal do anúncio</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="number" id="precoAnuncio" placeholder="19.90" step="0.01" style="flex:1;">
@@ -1239,6 +1247,53 @@ async function salvarPrecoAnuncio() {
     resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
   }
 }
+
+let siteAbertoAtual = null;
+function mostrarStatusSite() {
+  const st = document.getElementById('statusSite');
+  const bt = document.getElementById('btnSite');
+  if (siteAbertoAtual === null) return;
+  st.innerHTML = siteAbertoAtual ? '🟢 Site ABERTO' : '🔴 Site FECHADO (em breve)';
+  bt.textContent = siteAbertoAtual ? 'Fechar o site' : 'Abrir o site';
+  bt.disabled = false;
+}
+async function carregarStatusSite() {
+  try {
+    const resp = await fetch('/config/site-status');
+    const dados = await resp.json();
+    siteAbertoAtual = !!dados.aberto;
+    mostrarStatusSite();
+  } catch {
+    document.getElementById('statusSite').textContent = 'Não foi possível ler o status.';
+  }
+}
+async function alternarSite() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const resultado = document.getElementById('resultadoSite');
+  if (!senha) {
+    resultado.innerHTML = '<span class="erro">Preenche a senha acima.</span>';
+    return;
+  }
+  resultado.textContent = 'Salvando...';
+  try {
+    const resp = await fetch('/admin/config/site-aberto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, aberto: !siteAbertoAtual })
+    });
+    const dados = await resp.json();
+    if (resp.ok) {
+      siteAbertoAtual = !!dados.aberto;
+      mostrarStatusSite();
+      resultado.innerHTML = `<span class="ok">✅ Site ${siteAbertoAtual ? 'aberto' : 'fechado'}.</span>`;
+    } else {
+      resultado.innerHTML = `<span class="erro">❌ ${dados.erro || 'Não foi possível salvar.'}</span>`;
+    }
+  } catch {
+    resultado.innerHTML = '<span class="erro">❌ Erro de conexão com o servidor.</span>';
+  }
+}
+carregarStatusSite();
 
 function alternarSoImagem() {
   const so = document.getElementById('soImagemAnuncio').checked;

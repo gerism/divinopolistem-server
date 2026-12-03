@@ -100,20 +100,52 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// Enquanto o app esta em teste na Play Store, o site fica fechado: as paginas
-// mostram "em breve". A API (usada pelo app), o admin e as paginas legais
-// continuam funcionando. Para abrir o site, defina SITE_ABERTO=1 no Railway.
+// Site aberto/fechado: enquanto o app esta em teste na Play Store, o site fica
+// fechado e as paginas mostram "em breve". A API (usada pelo app), o admin e
+// as paginas legais continuam funcionando. O dono abre/fecha pelo painel admin
+// (aba Anuncios); o valor fica na tabela configuracoes (chave 'site_aberto').
 const PAGINAS_SEMPRE_ABERTAS = new Set([
   '/admin.html', '/privacidade.html', '/exclusao-dados.html', '/seguranca-infantil.html', '/em-breve.html',
 ]);
-app.use((req, res, next) => {
-  if (process.env.SITE_ABERTO === '1' || req.method !== 'GET') return next();
+let siteAbertoCache = { valor: false, em: 0 };
+async function siteEstaAberto() {
+  if (Date.now() - siteAbertoCache.em < 5000) return siteAbertoCache.valor;
+  try {
+    const { rows } = await pool.query(`SELECT valor FROM configuracoes WHERE chave = 'site_aberto'`);
+    siteAbertoCache = { valor: rows.length > 0 && rows[0].valor === '1', em: Date.now() };
+  } catch (err) {
+    console.error('Erro ao ler site_aberto:', err.message);
+    siteAbertoCache.em = Date.now();
+  }
+  return siteAbertoCache.valor;
+}
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET') return next();
   const caminho = req.path;
   const ehPagina = caminho === '/' || caminho.endsWith('.html');
-  if (ehPagina && !PAGINAS_SEMPRE_ABERTAS.has(caminho)) {
-    return res.status(200).sendFile(require('path').join(__dirname, 'public', 'em-breve.html'));
+  if (!ehPagina || PAGINAS_SEMPRE_ABERTAS.has(caminho)) return next();
+  if (await siteEstaAberto()) return next();
+  return res.status(200).sendFile(require('path').join(__dirname, 'public', 'em-breve.html'));
+});
+app.get('/config/site-status', async (req, res) => {
+  res.json({ aberto: await siteEstaAberto() });
+});
+app.post('/admin/config/site-aberto', async (req, res) => {
+  const { senha, aberto } = req.body;
+  if (senha !== ADMIN_PASSWORD) return res.status(401).json({ erro: 'Senha incorreta.' });
+  const valor = aberto ? '1' : '0';
+  try {
+    await pool.query(
+      `INSERT INTO configuracoes (chave, valor) VALUES ('site_aberto', $1)
+       ON CONFLICT (chave) DO UPDATE SET valor = $1`,
+      [valor]
+    );
+    siteAbertoCache = { valor: valor === '1', em: Date.now() };
+    res.json({ aberto: valor === '1' });
+  } catch (err) {
+    console.error('Erro ao salvar site_aberto:', err);
+    res.status(500).json({ erro: 'Erro no servidor.' });
   }
-  next();
 });
 app.use(express.static(require('path').join(__dirname, 'public')));
 
