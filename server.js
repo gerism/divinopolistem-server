@@ -15,6 +15,35 @@ app.use(cors());
 app.use(express.json());
 
 // ============================================
+// FOTO PADRAO: perfil sem foto aparece com o icone do DivinopolisTem.
+// O app publicado usa um avatar embutido (do ClaudioTem), entao o servidor
+// devolve a URL do avatar certo quando foto_url esta vazio. Na gravacao
+// (POST/PUT), se voltar essa URL, ela vira null de novo (nao fica salva).
+// ============================================
+const RE_FOTO_PADRAO = /\/avatar-placeholder\.png(\?.*)?$/;
+function urlFotoPadrao(req) {
+  return `https://${req.get('host')}/avatar-placeholder.png`;
+}
+function aplicarFotoPadrao(valor, url) {
+  if (Array.isArray(valor)) return valor.map(v => aplicarFotoPadrao(v, url));
+  if (valor && typeof valor === 'object' && 'foto_url' in valor && 'categoria' in valor && !valor.foto_url) {
+    return { ...valor, foto_url: url };
+  }
+  return valor;
+}
+app.use('/prestadores', (req, res, next) => {
+  if ((req.method === 'POST' || req.method === 'PUT') && req.body && typeof req.body.foto_url === 'string'
+      && RE_FOTO_PADRAO.test(req.body.foto_url)) {
+    req.body.foto_url = null;
+  }
+  if (req.method === 'GET') {
+    const jsonOriginal = res.json.bind(res);
+    res.json = (corpo) => jsonOriginal(aplicarFotoPadrao(corpo, urlFotoPadrao(req)));
+  }
+  next();
+});
+
+// ============================================
 // GALERIA: limite por categoria + limpeza de fotos que sairam de uso
 // (Supermercado pode ter mais fotos, de promocao). Quando uma foto some de
 // um perfil (foi removida, trocada ou o perfil foi excluido), ela e apagada
@@ -419,7 +448,8 @@ app.get('/busca-sugestoes', async (req, res) => {
       .slice(0, 4);
     const perfis = pf.rows.filter(p => p.achou !== 'categoria').slice(0, 5)
       .map(p => ({ id: p.id, nome: p.nome, categoria: p.categoria, bairro: p.bairro, foto_url: p.foto_url, achou: p.achou }));
-    res.json({ categorias, perfis });
+    const fotoPadrao = urlFotoPadrao(req);
+    res.json({ categorias, perfis: perfis.map(p => ({ ...p, foto_url: p.foto_url || fotoPadrao })) });
   } catch (err) {
     console.error('Erro em /busca-sugestoes:', err.message);
     res.json({ categorias: [], perfis: [] });
