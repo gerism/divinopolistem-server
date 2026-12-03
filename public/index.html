@@ -11,7 +11,10 @@
   // sem precisar ver o site no navegador — só iPhone/PC veem o site normal.
   // Exceção: com ?site=1 no link, abre o site normal mesmo no Android
   // (vale pro resto da visita).
+  // Troque para true quando o app estiver publicado na Play Store.
+  const REDIRECIONAR_ANDROID = false;
   (function () {
+    if (!REDIRECIONAR_ANDROID) return;
     let verSite = false;
     try {
       if (new URLSearchParams(location.search).has('site')) sessionStorage.setItem('divinopolistem_ver_site', '1');

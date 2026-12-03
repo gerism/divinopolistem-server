@@ -8,8 +8,10 @@
 <script>
   // Quem acessa pelo Android é redirecionado direto pra Play Store,
   // sem precisar ver o site no navegador — só iPhone/PC veem a página.
-  if (/Android/i.test(navigator.userAgent)) {
-    window.location.href = 'https://play.google.com/store/apps/details?id=com.trampodivinopolistemp';
+  // Troque para true quando o app estiver publicado na Play Store.
+  const REDIRECIONAR_ANDROID = false;
+  if (REDIRECIONAR_ANDROID && /Android/i.test(navigator.userAgent)) {
+    window.location.href = 'https://play.google.com/store/apps/details?id=com.divinopolistem';
   }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
