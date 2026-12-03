@@ -100,6 +100,21 @@ app.use(async (req, res, next) => {
   next();
 });
 
+// Enquanto o app esta em teste na Play Store, o site fica fechado: as paginas
+// mostram "em breve". A API (usada pelo app), o admin e as paginas legais
+// continuam funcionando. Para abrir o site, defina SITE_ABERTO=1 no Railway.
+const PAGINAS_SEMPRE_ABERTAS = new Set([
+  '/admin.html', '/privacidade.html', '/exclusao-dados.html', '/seguranca-infantil.html', '/em-breve.html',
+]);
+app.use((req, res, next) => {
+  if (process.env.SITE_ABERTO === '1' || req.method !== 'GET') return next();
+  const caminho = req.path;
+  const ehPagina = caminho === '/' || caminho.endsWith('.html');
+  if (ehPagina && !PAGINAS_SEMPRE_ABERTAS.has(caminho)) {
+    return res.status(200).sendFile(require('path').join(__dirname, 'public', 'em-breve.html'));
+  }
+  next();
+});
 app.use(express.static(require('path').join(__dirname, 'public')));
 
 const pool = new Pool({
