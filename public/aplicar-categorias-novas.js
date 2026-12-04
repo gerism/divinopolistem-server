@@ -1,10 +1,9 @@
-// DivinopolisTem (app): 8 categorias novas (lista, icone e cor).
+// DivinopolisTem (app): 7 categorias novas (lista, icone e cor).
 // So escreve no DivinopolisTem. Baixa os icones do servidor.
 const fs = require('fs'), path = require('path'), https = require('https')
 const raiz = (process.env.DT_RAIZ || 'D:\\DivinopolisTem').trim()
 const SERVIDOR = 'https://divinopolistem-server-production.up.railway.app'
 const NOVAS = [
-  ['Ar-condicionado e Eletrodomésticos', 'ar-condicionado-e-eletrodomesticos.png', '#0ea5e9'],
   ['Autopeças e Pneus', 'autopecas-e-pneus.png', '#475569'],
   ['Eventos e Festas', 'eventos-e-festas.png', '#ec4899'],
   ['Material de Construção', 'material-de-construcao.png', '#ea580c'],

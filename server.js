@@ -279,7 +279,7 @@ function comStatusAberto(prestador) {
 // Espelha a lista em src/constants/categorias.ts do app — se adicionar uma
 // categoria lá, adiciona aqui também.
 const CATEGORIAS_VALIDAS = [
-  'Academia', 'Açougue', 'Advocacia', 'Ar-condicionado e Eletrodomésticos', 'Autopeças e Pneus', 'Bar', 'Barbeiro', 'Cabeleireiro',
+  'Academia', 'Açougue', 'Advocacia', 'Autopeças e Pneus', 'Bar', 'Barbeiro', 'Cabeleireiro',
   'Chaveiro', 'Clínica', 'Confeitaria', 'Contabilidade', 'Costureira',
   'Dentista', 'Depósito de Gás', 'Diarista', 'Eletricista', 'Encanador', 'Engenheiro', 'Estúdio de Beleza', 'Eventos e Festas',
   'Farmácia', 'Fotógrafo', 'Frete e Mudança', 'Fundições',
@@ -370,7 +370,6 @@ const PALAVRAS_DA_CATEGORIA = {
   'Eletricista': ['chuveiro', 'tomada', 'fiacao', 'disjuntor', 'lampada', 'curto', 'energia', 'luz', 'quadro de luz', 'ventilador', 'interruptor', 'fio', 'instalacao eletrica'],
   'Encanador': ['vazamento', 'cano', 'torneira', 'caixa dagua', 'caixa d agua', 'esgoto', 'entupimento', 'desentupir', 'registro', 'agua', 'hidraulica', 'privada', 'vaso sanitario', 'pia'],
   'Engenheiro': ['engenheiro', 'projeto', 'planta', 'laudo', 'art', 'obra', 'construcao', 'reforma', 'alvara', 'habite-se', 'estrutura', 'calculo estrutural'],
-  'Ar-condicionado e Eletrodomésticos': ['ar condicionado', 'ar-condicionado', 'split', 'eletrodomestico', 'geladeira', 'fogao', 'maquina de lavar', 'microondas', 'lavadora', 'televisao', 'conserto de eletro'],
   'Autopeças e Pneus': ['peca', 'pecas', 'autopecas', 'pneu', 'pneus', 'bateria de carro', 'amortecedor', 'freio', 'filtro', 'oleo', 'roda', 'alinhamento', 'balanceamento'],
   'Eventos e Festas': ['festa', 'evento', 'buffet', 'decoracao', 'aniversario', 'casamento', 'formatura', 'salgadinho', 'som e iluminacao', 'aluguel de mesas', 'cadeiras', 'pula pula', 'cerimonial'],
   'Material de Construção': ['material de construcao', 'cimento', 'tijolo', 'areia', 'telha', 'piso', 'argamassa', 'ferragem', 'tinta', 'brita', 'construcao'],
