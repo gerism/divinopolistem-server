@@ -279,15 +279,15 @@ function comStatusAberto(prestador) {
 // Espelha a lista em src/constants/categorias.ts do app — se adicionar uma
 // categoria lá, adiciona aqui também.
 const CATEGORIAS_VALIDAS = [
-  'Academia', 'Açougue', 'Advocacia', 'Bar', 'Barbeiro', 'Cabeleireiro',
+  'Academia', 'Açougue', 'Advocacia', 'Ar-condicionado e Eletrodomésticos', 'Autopeças e Pneus', 'Bar', 'Barbeiro', 'Cabeleireiro',
   'Chaveiro', 'Clínica', 'Confeitaria', 'Contabilidade', 'Costureira',
-  'Dentista', 'Depósito de Gás', 'Diarista', 'Eletricista', 'Encanador', 'Engenheiro', 'Estúdio de Beleza',
+  'Dentista', 'Depósito de Gás', 'Diarista', 'Eletricista', 'Encanador', 'Engenheiro', 'Estúdio de Beleza', 'Eventos e Festas',
   'Farmácia', 'Fotógrafo', 'Frete e Mudança', 'Fundições',
   'Funilaria e Lanternagem', 'Jardineiro', 'Lanchonete', 'Lava Jato',
-  'Loja', 'Manicure', 'Marceneiro', 'Martelinho de Ouro', 'Mecânico',
-  'Oficina Mecânica', 'Padaria', 'Pedreiro', 'Personal Trainer', 'Pintor',
+  'Loja', 'Manicure', 'Marceneiro', 'Martelinho de Ouro', 'Material de Construção', 'Mecânico', 'Motos', 'Música e Bandas',
+  'Oficina Mecânica', 'Padaria', 'Pedreiro', 'Personal Trainer', 'Pet Shop e Veterinário', 'Pintor',
   'Posto de Combustíveis', 'Professor Particular', 'Refrigeração',
-  'Restaurante', 'Saúde', 'Serralheria', 'Supermercado', 'Táxi',
+  'Restaurante', 'Salão de Festas e Chácaras', 'Saúde', 'Serralheria', 'Supermercado', 'Táxi',
   'Técnico de Informática', 'Tecnologia', 'Transporte', 'Uber', 'Outro',
 ];
 
@@ -370,6 +370,14 @@ const PALAVRAS_DA_CATEGORIA = {
   'Eletricista': ['chuveiro', 'tomada', 'fiacao', 'disjuntor', 'lampada', 'curto', 'energia', 'luz', 'quadro de luz', 'ventilador', 'interruptor', 'fio', 'instalacao eletrica'],
   'Encanador': ['vazamento', 'cano', 'torneira', 'caixa dagua', 'caixa d agua', 'esgoto', 'entupimento', 'desentupir', 'registro', 'agua', 'hidraulica', 'privada', 'vaso sanitario', 'pia'],
   'Engenheiro': ['engenheiro', 'projeto', 'planta', 'laudo', 'art', 'obra', 'construcao', 'reforma', 'alvara', 'habite-se', 'estrutura', 'calculo estrutural'],
+  'Ar-condicionado e Eletrodomésticos': ['ar condicionado', 'ar-condicionado', 'split', 'eletrodomestico', 'geladeira', 'fogao', 'maquina de lavar', 'microondas', 'lavadora', 'televisao', 'conserto de eletro'],
+  'Autopeças e Pneus': ['peca', 'pecas', 'autopecas', 'pneu', 'pneus', 'bateria de carro', 'amortecedor', 'freio', 'filtro', 'oleo', 'roda', 'alinhamento', 'balanceamento'],
+  'Eventos e Festas': ['festa', 'evento', 'buffet', 'decoracao', 'aniversario', 'casamento', 'formatura', 'salgadinho', 'som e iluminacao', 'aluguel de mesas', 'cadeiras', 'pula pula', 'cerimonial'],
+  'Material de Construção': ['material de construcao', 'cimento', 'tijolo', 'areia', 'telha', 'piso', 'argamassa', 'ferragem', 'tinta', 'brita', 'construcao'],
+  'Motos': ['moto', 'motos', 'motocicleta', 'capacete', 'pneu de moto', 'peca de moto', 'oficina de moto', 'mototaxi'],
+  'Música e Bandas': ['musica', 'musico', 'cantor', 'cantora', 'banda', 'show', 'violao', 'dj', 'sanfona', 'sertanejo', 'barzinho', 'ao vivo', 'animacao', 'teclado', 'bateria', 'guitarra'],
+  'Pet Shop e Veterinário': ['pet', 'petshop', 'cachorro', 'gato', 'racao', 'veterinario', 'banho e tosa', 'tosa', 'animal'],
+  'Salão de Festas e Chácaras': ['salao de festa', 'chacara', 'espaco para festa', 'espaco de eventos', 'sitio', 'churrasqueira', 'area de lazer', 'aluguel de espaco'],
   'Estúdio de Beleza': ['unha', 'sobrancelha', 'maquiagem', 'depilacao', 'cilios', 'design', 'estetica', 'limpeza de pele'],
   'Farmácia': ['remedio', 'medicamento', 'drogaria', 'vacina', 'receita'],
   'Fotógrafo': ['foto', 'fotografia', 'ensaio', 'casamento', 'filmagem', 'video', 'book', 'aniversario'],
