@@ -28,32 +28,66 @@ function palavrasDoDesafio(categorias) {
     .slice(0, QTD);
 }
 
+// Grade DIFICIL: palavras que se cruzam (compartilham letras), muitas na diagonal e de
+// tras para frente, "iscas" quase iguais as palavras (uma letra trocada) e o resto
+// preenchido com as proprias letras das palavras. Cada palavra aparece UMA vez so.
+function contar(g, w) {
+  let n = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of DIRS) {
+    const r1 = r + dr * (w.length - 1), c1 = c + dc * (w.length - 1);
+    if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+    let ok = true;
+    for (let i = 0; i < w.length; i++) if (g[r + dr * i][c + dc * i] !== w[i]) { ok = false; break; }
+    if (ok) n++;
+  }
+  return n;
+}
+
 function criarGrade(nomes) {
   const rnd = () => crypto.randomInt(0, 1e9) / 1e9;
   const sortear = arr => arr[Math.floor(rnd() * arr.length)];
-  const ordenadas = nomes.slice().sort((a, b) => semAcento(b).length - semAcento(a).length);
-  for (let tentativa = 0; tentativa < 80; tentativa++) {
-    const g = Array.from({ length: N }, () => Array(N).fill(''));
-    let falhou = false;
-    for (const nome of ordenadas) {
-      const w = semAcento(nome);
-      let ok = false;
-      for (let k = 0; k < 400 && !ok; k++) {
-        const [dr, dc] = sortear(DIRS);
-        const r0 = Math.floor(rnd() * N), c0 = Math.floor(rnd() * N);
-        const r1 = r0 + dr * (w.length - 1), c1 = c0 + dc * (w.length - 1);
-        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
-        let cabe = true;
-        for (let i = 0; i < w.length; i++) { const x = g[r0 + dr * i][c0 + dc * i]; if (x && x !== w[i]) { cabe = false; break; } }
-        if (!cabe) continue;
-        for (let i = 0; i < w.length; i++) g[r0 + dr * i][c0 + dc * i] = w[i];
-        ok = true;
+  const ws = nomes.map(semAcento).sort((a, b) => b.length - a.length);
+  const pool = ws.join('');
+  const letraDe = () => pool[Math.floor(rnd() * pool.length)];
+
+  // tenta colocar a palavra no melhor lugar (mais cruzamentos, prefere diagonal)
+  function colocar(g, w, { exigeCruzar = false } = {}) {
+    let melhor = null, melhorPts = -1;
+    for (let k = 0; k < 500; k++) {
+      const [dr, dc] = sortear(DIRS);
+      const r0 = Math.floor(rnd() * N), c0 = Math.floor(rnd() * N);
+      const r1 = r0 + dr * (w.length - 1), c1 = c0 + dc * (w.length - 1);
+      if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+      let cruza = 0, cabe = true;
+      for (let i = 0; i < w.length; i++) {
+        const x = g[r0 + dr * i][c0 + dc * i];
+        if (x) { if (x !== w[i]) { cabe = false; break; } cruza++; }
       }
-      if (!ok) { falhou = true; break; }
+      if (!cabe || (exigeCruzar && cruza === 0)) continue;
+      const pts = cruza * 3 + (dr !== 0 && dc !== 0 ? 3 : 0) + rnd() * 2;
+      if (pts > melhorPts) { melhorPts = pts; melhor = [r0, c0, dr, dc]; }
     }
-    if (falhou) continue;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = sortear(LETRAS);
-    return g.map(l => l.join(''));
+    if (!melhor) return false;
+    const [r0, c0, dr, dc] = melhor;
+    for (let i = 0; i < w.length; i++) g[r0 + dr * i][c0 + dc * i] = w[i];
+    return true;
+  }
+
+  for (let tentativa = 0; tentativa < 300; tentativa++) {
+    const g = Array.from({ length: N }, () => Array(N).fill(''));
+    if (!ws.every(w => colocar(g, w))) continue;
+    // iscas: palavra com uma letra trocada / cortada, para confundir
+    for (const w of ws) {
+      if (rnd() < 0.2) continue;
+      const pos = 2 + Math.floor(rnd() * (w.length - 3));
+      let isca = w.split('');
+      isca[pos] = letraDe();
+      isca = isca.join('');
+      if (rnd() < 0.5) isca = isca.slice(0, Math.max(4, w.length - 1 - Math.floor(rnd() * 3)));
+      if (isca !== w) colocar(g, isca);
+    }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = letraDe();
+    if (ws.every(w => contar(g, w) === 1)) return g.map(l => l.join(''));
   }
   throw new Error('Nao foi possivel montar a grade');
 }
@@ -149,7 +183,7 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
           if (r < 0 || r >= N || c < 0 || c >= N) return res.status(400).json({ erro: 'Palavra inválida.' });
           txt += t.grade[r][c];
         }
-        if (txt !== w) return res.status(400).json({ erro: 'Palavra inválida.' });
+        if (txt !== w && txt.split('').reverse().join('') !== w) return res.status(400).json({ erro: 'Palavra inválida.' });
       }
       const ms = fim - t.inicio;
       if (ms < TEMPO_MINIMO_MS) return res.status(400).json({ erro: 'Tempo inválido.' });
