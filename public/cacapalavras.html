@@ -213,6 +213,7 @@ let partida = null, posAchadas = {}, recordeServ = null, ocupado = false;
 
 const $ = id => document.getElementById(id);
 const gradeEl = $('grade');
+const preciso = ms => { const t = Math.floor(ms/1000); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0') + ',' + String(Math.round(ms%1000)).padStart(3,'0'); };
 const formatar = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 
 const sortear = arr => arr[Math.floor(rnd()*arr.length)];
@@ -367,7 +368,7 @@ function pararRelogio() { clearInterval(tTimer); jogando = false; }
 function mostrarRecorde() {
   if (modo === 'desafio') {
     const g = lerGlobal();
-    $('recordeGlobal').textContent = g.vazio ? '🏆 Recorde: ninguém ainda — seja o primeiro!' : `🏆 Recorde: ${g.nome} — ${formatar(g.ms)}`;
+    $('recordeGlobal').textContent = g.vazio ? '🏆 Recorde: ninguém ainda — seja o primeiro!' : `🏆 Recorde: ${g.nome} — ${preciso(g.ms)}`;
     return;
   }
   const r = lerRecorde(modo);
@@ -400,12 +401,12 @@ async function vencerDesafio() {
   try {
     const r = await chamar('/cacapalavras/finalizar', { id, achadas:Object.values(posAchadas) });
     recordeServ = r.recorde || recordeServ;
-    let icone = '🏆', titulo = 'NOVO RECORDE!', texto = `Seu tempo: ${formatar(r.ms)}`;
+    let icone = '🏆', titulo = 'NOVO RECORDE!', texto = `Seu tempo: ${preciso(r.ms)}`;
     if (r.novoRecorde) {
-      texto += r.antes ? `<br>${$('nome').value.trim()} passou ${r.antes.nome} (${formatar(r.antes.ms)}).<br>Agora o recorde é seu, até alguém te vencer.` : `<br>Você abriu o ranking! O recorde é seu, até alguém te vencer.`;
+      texto += r.antes ? `<br>${$('nome').value.trim()} passou ${r.antes.nome} (${preciso(r.antes.ms)}).<br>Agora o recorde é seu, até alguém te vencer.` : `<br>Você abriu o ranking! O recorde é seu, até alguém te vencer.`;
     } else {
       icone = '🎉'; titulo = 'Quase!';
-      texto += r.antes ? `<br>Faltaram ${formatar(r.ms - r.antes.ms)} para passar ${r.antes.nome} (${formatar(r.antes.ms)}).` : '';
+      texto += r.antes ? `<br>Faltaram ${((r.ms - r.antes.ms)/1000).toFixed(3).replace('.', ',')} s para passar ${r.antes.nome} (${preciso(r.antes.ms)}).` : '';
     }
     mostrarRecorde();
     abrirVitoria(icone, titulo, texto + '<br>Na próxima, a grade muda de lugar.');
@@ -480,7 +481,7 @@ function menu() {
 }
 function placarMenu() {
   const g = lerGlobal(), f = lerRecorde('facil'), d = lerRecorde('dificil');
-  $('placarMenu').innerHTML = `🏆 Recorde do desafio: ` + (g.vazio ? 'ninguém ainda' : `<b>${g.nome}</b> — ${formatar(g.ms)}`) +
+  $('placarMenu').innerHTML = `🏆 Recorde do desafio: ` + (g.vazio ? 'ninguém ainda' : `<b>${g.nome}</b> — ${preciso(g.ms)}`) +
     `<br>⏱️ Seus melhores: fácil ${f ? formatar(f) : '—'} · difícil ${d ? formatar(d) : '—'}`;
 }
 
