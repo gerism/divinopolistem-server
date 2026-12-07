@@ -49,7 +49,7 @@
   </button>
   <button class="modo desafio" id="irDesafio" type="button">
     <div class="t">🏆 Desafio online</div>
-    <div class="d">Grade bem difícil, com as mesmas palavras para todo mundo. Ache todas no menor tempo e seu nome vira o recorde, até alguém te vencer.</div>
+    <div class="d">Grade bem difícil: palavras na diagonal e de trás para frente, com as mesmas palavras para todo mundo. Ache todas no menor tempo e seu nome vira o recorde, até alguém te vencer.</div>
     <span class="tag">Valendo recorde</span>
   </button>
   <div class="placar" id="placarMenu"></div>
@@ -129,6 +129,7 @@
     #corpo.lateral .cel.sel { transform:scale(1.15); }
     #capa { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px; z-index:3; }
     #capa p { margin:0; font-weight:700; color:var(--texto); font-size:15px; }
+    #capa #capaRegras { font-weight:600; font-size:13px; line-height:1.45; color:var(--suave); background:rgba(255,255,255,.92); border-radius:12px; padding:10px 12px; max-width:300px; }
     #comecar { border:0; background:linear-gradient(135deg,#b45309,#f59e0b); color:#fff; font-weight:800; font-size:18px; padding:14px 30px; border-radius:16px; cursor:pointer; box-shadow:0 6px 18px rgba(180,83,9,.4); }
     #comecar:disabled { background:#cbd5e1; box-shadow:none; color:#64748b; }
   </style>
@@ -139,6 +140,7 @@
     </div>
     <div id="capa" hidden>
       <p id="capaTexto">Digite seu nome para começar.</p>
+      <p id="capaRegras">📌 As palavras podem estar na <b>horizontal</b>, na <b>vertical</b> e na <b>diagonal</b>, escritas <b>de frente para trás ou de trás para frente</b>. Algumas se cruzam e há pedaços parecidos para confundir. Só vale a palavra inteira!</p>
       <button id="comecar" type="button" disabled>▶ Começar</button>
     </div>
   </section>
@@ -451,7 +453,7 @@ $('comecar').onclick = async () => {
     $('nome').disabled = true;
     desenhar();                  // a grade aparece...
     iniciarRelogio();            // ...e o tempo começa no mesmo instante (o do servidor começou ao responder)
-    $('aviso').textContent = 'Valendo! Arraste o dedo sobre as letras.';
+    $('aviso').textContent = 'Valendo! Procure em qualquer direção, inclusive de trás para frente e na diagonal.';
   } catch (e) {
     $('capaTexto').textContent = e.message || 'Sem conexão. Tente de novo.';
   } finally { ocupado = false; $('comecar').disabled = $('nome').value.trim().length < 2; }
