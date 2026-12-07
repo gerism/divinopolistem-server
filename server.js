@@ -153,6 +153,7 @@ app.use(async (req, res, next) => {
   const caminho = req.path;
   const ehPagina = caminho === '/' || caminho.endsWith('.html');
   if (!ehPagina || PAGINAS_SEMPRE_ABERTAS.has(caminho)) return next();
+  if (caminho === '/cacapalavras.html' && req.query.app === '1') return next();   // jogo aberto de dentro do app
   if (await siteEstaAberto()) return next();
   return res.status(200).sendFile(require('path').join(__dirname, 'public', 'em-breve.html'));
 });
@@ -2179,6 +2180,16 @@ app.use('/', rotasVagas);
 
 // Fofocas de Divinópolis (mural anônimo) — rotas e tabelas em fofocas.js
 app.use(require('./fofocas').criarRotasFofocas(pool));
+
+// Caça-palavras (desafio online com recorde) — rotas e tabela em cacapalavras.js
+app.use(require('./cacapalavras').criarRotasCacapalavras({
+  pool,
+  categorias: CATEGORIAS_VALIDAS.filter(c => c !== 'Outro'),
+  marca: 'DivinópolisTem',
+  cores: { azul: '#6d28d9', azul2: '#8b5cf6', escuro: '#4c1d95' },
+  adminSenha: () => ADMIN_PASSWORD,
+  validarTexto: require('./fofocas').validarTexto,
+}));
 
 // Anúncio pode ter um link (ex.: Play Store) no lugar do WhatsApp.
 pool.query('ALTER TABLE anuncios ADD COLUMN IF NOT EXISTS ultimo_pagamento_id TEXT')

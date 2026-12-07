@@ -339,6 +339,13 @@
         <div id="resultadoSite" style="margin-top:8px; font-size:12.5px;"></div>
       </div>
 
+      <div style="border:1px solid #3a2a20; border-radius:12px; padding:14px; margin:6px 0 18px;">
+        <h2 style="font-size:14px; margin:0 0 6px; color:#e8a33d;">Caça-palavras</h2>
+        <p style="font-size:12px; color:#bba9a0; margin:0 0 10px;">Zera o recorde do desafio (use depois dos testes).</p>
+        <button class="acao" style="margin:0;" onclick="zerarRecordeJogo()">Zerar recorde do desafio</button>
+        <div id="resultadoJogo" style="margin-top:8px; font-size:12.5px;"></div>
+      </div>
+
       <label>Valor mensal do anúncio</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="number" id="precoAnuncio" placeholder="19.90" step="0.01" style="flex:1;">
@@ -1294,6 +1301,18 @@ async function alternarSite() {
   }
 }
 carregarStatusSite();
+
+async function zerarRecordeJogo() {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const resultado = document.getElementById('resultadoJogo');
+  if (!senha) { resultado.innerHTML = '<span class="erro">Preenche a senha acima.</span>'; return; }
+  if (!confirm('Zerar o recorde do caça-palavras?')) return;
+  try {
+    const resp = await fetch('/admin/cacapalavras/zerar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha }) });
+    const d = await resp.json();
+    resultado.innerHTML = resp.ok ? '<span class="ok">✅ Recorde zerado.</span>' : `<span class="erro">${d.erro || 'Erro.'}</span>`;
+  } catch { resultado.innerHTML = '<span class="erro">Erro de conexão.</span>'; }
+}
 
 function alternarSoImagem() {
   const so = document.getElementById('soImagemAnuncio').checked;

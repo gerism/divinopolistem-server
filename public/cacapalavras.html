@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Caça-Palavras</title>
+<style>
+  :root { --azul:#1d4ed8; --azul2:#3b82f6; --fundo:#eef3ff; --card:#ffffff; --texto:#0f1b3d; --suave:#5b6b94; --amarelo:#fde047; --ouro:#b45309; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; min-height:100vh; background:var(--fundo); color:var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="topoMarca">
+  <style>
+    header { background:linear-gradient(135deg,#1e3a8a,var(--azul2)); color:#fff; padding:16px 16px 14px; text-align:center; }
+    header h1 { margin:0; font-size:22px; letter-spacing:.3px; }
+    header h1 span { color:var(--amarelo); }
+    header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  </style>
+  <h1>Caça-Palavras <span id="marca"></span></h1>
+  <p>Ache os profissionais escondidos na grade</p>
+</header>
+
+<main>
+
+<!-- ============ MENU ============ -->
+<section id="menu">
+  <style>
+    #menu { padding-top:18px; display:flex; flex-direction:column; gap:14px; }
+    .modo { border:0; text-align:left; width:100%; border-radius:20px; padding:18px 18px 16px; cursor:pointer; color:#fff;
+      box-shadow:0 6px 20px rgba(29,78,216,.22); display:block; font-family:inherit; }
+    .modo.normal { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+    .modo.desafio { background:linear-gradient(135deg,#7c2d12,#f59e0b); }
+    .modo .t { font-size:20px; font-weight:800; margin-bottom:4px; }
+    .modo .d { font-size:14px; line-height:1.4; opacity:.95; }
+    .modo .tag { display:inline-block; margin-top:10px; background:rgba(255,255,255,.22); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700; }
+    .placar { background:#fff; border-radius:16px; padding:12px 14px; box-shadow:0 1px 6px rgba(29,78,216,.12); font-size:14px; }
+    .placar b { color:var(--ouro); }
+  </style>
+  <button class="modo normal" id="irNormal" type="button">
+    <div class="t">🧩 Caça-palavras</div>
+    <div class="d">Joga à vontade, sem pressa. As palavras mudam a cada partida.</div>
+    <span class="tag">Fácil e Difícil · seu melhor tempo fica salvo</span>
+  </button>
+  <button class="modo desafio" id="irDesafio" type="button">
+    <div class="t">🏆 Desafio online</div>
+    <div class="d">Grade bem difícil, com as mesmas palavras para todo mundo. Ache todas no menor tempo e seu nome vira o recorde, até alguém te vencer.</div>
+    <span class="tag">Valendo recorde</span>
+  </button>
+  <div class="placar" id="placarMenu"></div>
+  <a id="irSite" href="/" style="text-align:center;color:var(--azul);font-weight:700;font-size:14px;text-decoration:none">← Voltar para o site</a>
+</section>
+
+<!-- ============ JOGO ============ -->
+<section id="jogo" hidden>
+  <style>
+    #jogo { padding-top:12px; }
+    main { max-width:480px; margin:0 auto; padding:0 12px 40px; }
+    .topo { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .voltar { border:0; background:#dbe6ff; color:var(--azul); font-weight:800; font-size:14px; padding:8px 14px; border-radius:999px; cursor:pointer; }
+    .nivel { display:flex; background:#dbe6ff; border-radius:999px; padding:3px; }
+    .nivel button { border:0; background:transparent; padding:8px 16px; border-radius:999px; font-weight:700; font-size:14px; color:var(--azul); cursor:pointer; }
+    .nivel button.ativo { background:var(--azul); color:#fff; }
+    .titulo-desafio { font-weight:800; color:var(--ouro); font-size:16px; }
+    .tempo { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--azul); }
+    .tempo label { display:flex; align-items:center; gap:6px; font-weight:600; color:var(--suave); font-size:13px; cursor:pointer; }
+    #relogio { min-width:56px; text-align:center; background:var(--card); border-radius:10px; padding:6px 8px; box-shadow:0 1px 4px rgba(29,78,216,.15); font-variant-numeric:tabular-nums; }
+    #relogio.oculto { visibility:hidden; }
+    .recorde { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; padding:8px 12px;
+      background:#fff8d6; border-radius:12px; font-size:14px; font-weight:700; color:#7a5b00; }
+    .recorde button { border:0; background:transparent; color:#a16207; font-weight:800; font-size:13px; padding:4px 8px; border-radius:8px; cursor:pointer; }
+    .recorde button.confirma { background:#dc2626; color:#fff; }
+    .nome-linha { display:flex; gap:8px; align-items:center; margin:0 0 10px; }
+    .nome-linha input { flex:1; min-width:0; border:2px solid #c7d7ff; background:#fff; border-radius:12px; padding:10px 12px; font-size:16px; font-weight:700; color:var(--texto); font-family:inherit; }
+    .nome-linha input:focus { outline:none; border-color:var(--azul); }
+    .nome-linha span { font-size:12px; color:var(--suave); font-weight:600; }
+  </style>
+
+  <div class="topo">
+    <button class="voltar" id="voltar" type="button">← Menu</button>
+    <div class="nivel" id="nivel"><button data-n="facil" class="ativo">Fácil</button><button data-n="dificil">Difícil</button></div>
+    <div class="titulo-desafio" id="tituloDesafio" hidden>🏆 Desafio online</div>
+    <div class="tempo">
+      <label id="rotuloTempo"><input type="checkbox" id="usaTempo" checked> Cronômetro</label>
+      <span id="relogio">0:00</span>
+    </div>
+  </div>
+
+  <div class="recorde" id="recPessoal">
+    <span id="recorde">🏆 Melhor tempo: —</span>
+    <button id="zerar" type="button">Zerar</button>
+  </div>
+
+  <div id="blocoDesafio" hidden>
+    <div class="recorde" id="recGlobal">
+      <span id="recordeGlobal">🏆 Recorde: —</span>
+    </div>
+    <div class="nome-linha">
+      <input id="nome" type="text" maxlength="20" placeholder="Seu nome" autocomplete="off">
+      <span>é o nome que<br>aparece no recorde</span>
+    </div>
+  </div>
+
+  <style>
+    #tabuleiro { background:var(--card); border-radius:18px; padding:8px; box-shadow:0 4px 18px rgba(29,78,216,.14); position:relative; }
+    #grade { display:grid; gap:3px; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .cel { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:8px;
+      font-weight:800; color:var(--texto); background:#f3f6ff; font-size:clamp(13px, 4.6vw, 21px); transition:background .12s, transform .12s; }
+    .grande .cel { border-radius:6px; font-size:clamp(11px, 3.7vw, 17px); }
+    .cel.sel { background:var(--amarelo); transform:scale(1.08); }
+    .cel.achou { color:#fff; }
+    .c0 { background:#2563eb; } .c1 { background:#db2777; } .c2 { background:#16a34a; } .c3 { background:#ea580c; }
+    .c4 { background:#7c3aed; } .c5 { background:#0891b2; } .c6 { background:#ca8a04; } .c7 { background:#dc2626; }
+    .cel.achou.sel { background:var(--amarelo); color:var(--texto); }
+    .borrado #grade, .borrado #lista { filter:blur(9px); pointer-events:none; }
+    /* Difícil e Desafio: lista de palavras sempre visível, na lateral da grade */
+    #tabuleiro.lat { padding:5px; margin:0 -6px; border-radius:14px; }
+    #corpo.lateral { display:flex; gap:5px; align-items:flex-start; }
+    #corpo.lateral #grade { flex:1; min-width:0; gap:2px; }
+    #corpo.lateral .palavras { flex:0 0 84px; flex-direction:column; flex-wrap:nowrap; gap:3px; margin:0; }
+    #corpo.lateral .pal { padding:3px 5px; font-size:11px; border-radius:8px; line-height:1.25; white-space:nowrap; }
+    #corpo.lateral .cel { border-radius:5px; font-size:13px; }
+    #corpo.lateral.denso .cel { font-size:11px; border-radius:4px; }
+    #corpo.lateral .cel.sel { transform:scale(1.15); }
+    #capa { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px; z-index:3; }
+    #capa p { margin:0; font-weight:700; color:var(--texto); font-size:15px; }
+    #comecar { border:0; background:linear-gradient(135deg,#b45309,#f59e0b); color:#fff; font-weight:800; font-size:18px; padding:14px 30px; border-radius:16px; cursor:pointer; box-shadow:0 6px 18px rgba(180,83,9,.4); }
+    #comecar:disabled { background:#cbd5e1; box-shadow:none; color:#64748b; }
+  </style>
+  <section id="tabuleiro">
+    <div id="corpo">
+      <div id="grade"></div>
+      <div class="palavras" id="lista"></div>
+    </div>
+    <div id="capa" hidden>
+      <p id="capaTexto">Digite seu nome para começar.</p>
+      <button id="comecar" type="button" disabled>▶ Começar</button>
+    </div>
+  </section>
+
+  <style>
+    #aviso { margin:12px 0 0; min-height:48px; border-radius:14px; padding:10px 14px; background:#e0ecff; color:var(--azul);
+      font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+    #aviso.ok { background:#dcfce7; color:#166534; }
+    #aviso small { display:block; font-weight:500; color:inherit; opacity:.85; }
+    .palavras { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+    .pal { padding:7px 12px; border-radius:999px; background:var(--card); font-weight:700; font-size:14px; box-shadow:0 1px 4px rgba(29,78,216,.12); }
+    .pal.feita { text-decoration:line-through; opacity:.55; background:#dcfce7; }
+    .acoes { display:flex; gap:10px; margin-top:16px; }
+    .acoes button { flex:1; border:0; padding:13px; border-radius:14px; font-weight:800; font-size:15px; cursor:pointer; }
+    #novo { background:var(--azul); color:#fff; }
+    #dica { background:#fff; color:var(--azul); box-shadow:0 1px 4px rgba(29,78,216,.18); }
+    .nota { margin-top:18px; font-size:12px; color:var(--suave); text-align:center; line-height:1.5; }
+  </style>
+  <div id="aviso">Arraste o dedo sobre as letras para marcar uma palavra.</div>
+  <div class="acoes">
+    <button id="dica" type="button">💡 Dica</button>
+    <button id="novo" type="button">🔄 Novo jogo</button>
+  </div>
+  <p class="nota" id="nota"></p>
+</section>
+
+</main>
+
+<div id="vitoria">
+  <style>
+    #vitoria { position:fixed; inset:0; background:rgba(15,27,61,.55); display:none; align-items:center; justify-content:center; padding:24px; z-index:10; }
+    #vitoria.aberto { display:flex; }
+    .caixa { background:#fff; border-radius:22px; padding:26px 22px; max-width:340px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+    .caixa .big { font-size:54px; line-height:1; }
+    .caixa h2 { margin:10px 0 6px; font-size:22px; }
+    .caixa p { margin:0 0 16px; color:var(--suave); font-size:15px; line-height:1.45; }
+    .caixa button { border:0; background:var(--azul); color:#fff; font-weight:800; font-size:16px; padding:13px 26px; border-radius:14px; cursor:pointer; }
+    .caixa .sec { background:#dbe6ff; color:var(--azul); margin-left:6px; }
+  </style>
+  <div class="caixa">
+    <div class="big" id="vIcone">🎉</div>
+    <h2 id="vTitulo">Você achou todos!</h2>
+    <p id="resumo"></p>
+    <button id="denovo" type="button">Jogar de novo</button>
+    <button id="sair" type="button" class="sec">Menu</button>
+  </div>
+</div>
+
+<script>
+// ---------- Dados ----------
+const API = '';                                   // mesma origem do servidor
+const NOEAPP = /[?&]app=1/.test(location.search);  // aberto dentro do aplicativo
+let CATEGORIAS = ['Academia','Açougue','Advocacia','Barbeiro','Cabeleireiro','Chaveiro','Clínica','Confeitaria',
+  'Costureira','Dentista','Diarista','Eletricista','Encanador','Engenheiro','Farmácia','Fotógrafo','Jardineiro','Lanchonete',
+  'Manicure','Marceneiro','Mecânico','Padaria','Pedreiro','Pintor','Restaurante','Serralheria','Supermercado','Tecnologia','Transporte'];
+const DIRS8 = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+const NIVEIS = {
+  facil:   { n:10, qtd:6, dirs:[[0,1],[1,0]] },
+  dificil: { n:12, qtd:8, dirs:DIRS8 },
+  desafio: { n:15, qtd:14, dirs:DIRS8 }          // no desafio a grade vem pronta do servidor
+};
+const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const LETRAS = 'AAAAAEEEEEIIIIOOOOUURRRSSSTTNNLLCCDDMMPPBGFHVJQXZ';
+
+// ---------- Estado ----------
+let modo = 'facil';           // 'facil' | 'dificil' | 'desafio'
+let N, grade, palavras, achadas = new Set(), cor = 0, tInicio = 0, tTimer = null, jogando = false;
+let ini = null, fim = null, sel = [], rnd = Math.random;
+let partida = null, posAchadas = {}, recordeServ = null, ocupado = false;
+
+const $ = id => document.getElementById(id);
+const gradeEl = $('grade');
+const formatar = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+
+const sortear = arr => arr[Math.floor(rnd()*arr.length)];
+function embaralhar(a) { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---------- Armazenamento (no aparelho; sem ele, vale só até fechar) ----------
+const memoria = {};
+function ler(k) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return memoria[k] ?? null; }
+function gravar(k, v) { memoria[k] = v; try { localStorage.setItem(k, v); } catch {} }
+function apagar(k) { delete memoria[k]; try { localStorage.removeItem(k); } catch {} }
+const lerRecorde = n => { const v = ler('cp_recorde_' + n); return v ? (+v || null) : null; };
+// Recorde do desafio: fica no servidor e vale para todos os jogadores.
+const lerGlobal = () => recordeServ || { nome:'—', ms:0, vazio:true };
+async function chamar(rota, corpo) {
+  const r = await fetch(API + rota, corpo ? { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(corpo) } : undefined);
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j.erro || 'Erro de conexão.'); e.status = r.status; throw e; }
+  return j;
+}
+async function carregarInfo() {
+  try {
+    const j = await chamar('/cacapalavras/info');
+    $('marca').textContent = j.marca || '';
+    if (j.cores) { const s = document.documentElement.style; s.setProperty('--azul', j.cores.azul); s.setProperty('--azul2', j.cores.azul2); $('topoMarca').style.background = `linear-gradient(135deg,${j.cores.escuro},${j.cores.azul2})`; }
+    if (Array.isArray(j.categorias) && j.categorias.length >= 12) CATEGORIAS = j.categorias;
+    recordeServ = j.recorde || null;
+  } catch {}
+  placarMenu(); if (modo === 'desafio' && !$('jogo').hidden) mostrarRecorde();
+}
+
+// ---------- Montagem da grade ----------
+function montar() {
+  const cfg = NIVEIS[modo]; N = cfg.n;
+  rnd = Math.random;
+  const candidatas = CATEGORIAS.filter(c => semAcento(c).length <= N && semAcento(c).length >= 4);
+  for (let tentativa=0; tentativa<50; tentativa++) {
+    const base = embaralhar(candidatas).slice(0, cfg.qtd);
+    const escolhidas = base.sort((a,b)=> semAcento(b).length-semAcento(a).length || a.localeCompare(b));
+    const g = Array.from({length:N}, () => Array(N).fill(''));
+    const colocadas = []; let falhou = false;
+    for (const nome of escolhidas) {
+      const w = semAcento(nome); let ok = false;
+      for (let k=0;k<400 && !ok;k++) {
+        const [dr,dc] = sortear(cfg.dirs);
+        const r0 = Math.floor(rnd()*N), c0 = Math.floor(rnd()*N);
+        const r1 = r0+dr*(w.length-1), c1 = c0+dc*(w.length-1);
+        if (r1<0||r1>=N||c1<0||c1>=N) continue;
+        let cabe = true;
+        for (let i=0;i<w.length;i++) { const x=g[r0+dr*i][c0+dc*i]; if (x && x!==w[i]) { cabe=false; break; } }
+        if (!cabe) continue;
+        for (let i=0;i<w.length;i++) g[r0+dr*i][c0+dc*i]=w[i];
+        colocadas.push({ nome, w, r0, c0, dr, dc }); ok = true;
+      }
+      if (!ok) { falhou = true; break; }
+    }
+    if (falhou) continue;
+    for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!g[r][c]) g[r][c]=sortear(LETRAS);
+    grade = g; palavras = colocadas; return;
+  }
+}
+function desenhar(vazio) {
+  gradeEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+  const lateral = modo !== 'facil';
+  $('corpo').classList.toggle('lateral', lateral);
+  $('corpo').classList.toggle('denso', lateral && N > 12);
+  $('tabuleiro').classList.toggle('grande', !lateral && N > 12);
+  $('tabuleiro').classList.toggle('lat', lateral);
+  gradeEl.innerHTML = '';
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) {
+    const d = document.createElement('div');
+    d.className = 'cel'; d.dataset.r = r; d.dataset.c = c; d.textContent = vazio ? '' : grade[r][c];
+    gradeEl.appendChild(d);
+  }
+  $('lista').innerHTML = vazio
+    ? Array.from({length:NIVEIS.desafio.qtd}, () => `<span class="pal">••••••••••••</span>`).join('')
+    : palavras.map(p => `<span class="pal" id="p-${p.w}">${p.nome}</span>`).join('');
+}
+const celula = (r,c) => gradeEl.children[r*N+c];
+function pintar() {
+  for (const el of gradeEl.children) el.classList.remove('sel');
+  for (const [r,c] of sel) celula(r,c).classList.add('sel');
+}
+function linha(a, b) {
+  const dr = b.r-a.r, dc = b.c-a.c;
+  if (dr===0 && dc===0) return [[a.r,a.c]];
+  const ang = Math.round(Math.atan2(dr,dc)/(Math.PI/4));
+  const sr = Math.round(Math.sin(ang*Math.PI/4)), sc = Math.round(Math.cos(ang*Math.PI/4));
+  let len = Math.max(Math.abs(dr),Math.abs(dc));
+  if (sr!==0 && sc!==0) len = Math.round((Math.abs(dr)+Math.abs(dc))/2);
+  const pts = [];
+  for (let i=0;i<=len;i++) {
+    const r = a.r+sr*i, c = a.c+sc*i;
+    if (r<0||r>=N||c<0||c>=N) break;
+    pts.push([r,c]);
+  }
+  return pts;
+}
+function celulaSob(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const c = el && el.closest ? el.closest('.cel') : null;
+  return c ? { r:+c.dataset.r, c:+c.dataset.c } : null;
+}
+
+// ---------- Toque / arrasto ----------
+gradeEl.addEventListener('pointerdown', e => {
+  if (modo === 'desafio' && !jogando) return;       // no desafio só joga depois de "Começar"
+  const p = celulaSob(e); if (!p) return;
+  if (modo !== 'desafio') iniciarRelogio();
+  ini = p; sel = linha(ini, ini); pintar();
+  try { gradeEl.setPointerCapture(e.pointerId); } catch {}
+  e.preventDefault();
+});
+gradeEl.addEventListener('pointermove', e => {
+  if (!ini) return;
+  const p = celulaSob(e); if (!p) return;
+  sel = linha(ini, p); pintar();
+});
+function soltar() {
+  if (!ini) return;
+  const txt = sel.map(([r,c]) => grade[r][c]).join('');
+  const rev = txt.split('').reverse().join('');
+  const alvo = palavras.find(p => !achadas.has(p.w) && (p.w === txt || p.w === rev));
+  if (alvo) marcar(alvo, sel.slice());
+  ini = null; sel = []; pintar();
+}
+gradeEl.addEventListener('pointerup', soltar);
+gradeEl.addEventListener('pointercancel', soltar);
+
+function marcar(p, pts) {
+  const k = 'c' + (cor++ % 8);
+  for (const [r,c] of pts) celula(r,c).classList.add('achou', k);
+  achadas.add(p.w);
+  posAchadas[p.w] = { w:p.w, r0:pts[0][0], c0:pts[0][1], r1:pts[pts.length-1][0], c1:pts[pts.length-1][1] };
+  $('p-'+p.w).classList.add('feita');
+  const av = $('aviso'); av.className = 'ok';
+  const falta = palavras.length - achadas.size;
+  av.innerHTML = modo === 'desafio'
+    ? `<span>✅</span><span>${p.nome}!<small>${falta ? 'Faltam ' + falta : 'Todas achadas!'}</small></span>`
+    : `<span>✅</span><span>${p.nome}!<small>Procure um ${p.nome.toLowerCase()} em Cláudio ›</small></span>`;
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch {}
+  if (achadas.size === palavras.length) vencer();
+}
+
+// ---------- Cronômetro ----------
+function iniciarRelogio() {
+  if (jogando) return; jogando = true; tInicio = Date.now();
+  tTimer = setInterval(() => { $('relogio').textContent = formatar(Date.now()-tInicio); }, 250);
+}
+function pararRelogio() { clearInterval(tTimer); jogando = false; }
+
+// ---------- Recordes ----------
+function mostrarRecorde() {
+  if (modo === 'desafio') {
+    const g = lerGlobal();
+    $('recordeGlobal').textContent = g.vazio ? '🏆 Recorde: ninguém ainda — seja o primeiro!' : `🏆 Recorde: ${g.nome} — ${formatar(g.ms)}`;
+    return;
+  }
+  const r = lerRecorde(modo);
+  $('recorde').textContent = '🏆 Melhor tempo (' + (modo === 'facil' ? 'fácil' : 'difícil') + '): ' + (r ? formatar(r) : '—');
+}
+function vencer() {
+  pararRelogio();
+  const t = Date.now() - tInicio;
+  if (modo === 'desafio') return vencerDesafio();
+  let icone = '🎉', titulo = 'Você achou todos!', texto = `${palavras.length} palavras encontradas.`;
+  if ($('usaTempo').checked) {
+    texto = `Seu tempo: ${formatar(t)}`;
+    const antigo = lerRecorde(modo);
+    if (!antigo || t < antigo) {
+      gravar('cp_recorde_' + modo, String(t));
+      texto += antigo ? ` — novo recorde! 🏆 (antes: ${formatar(antigo)})` : ' — primeiro recorde! 🏆';
+    } else texto += ` — seu recorde é ${formatar(antigo)}`;
+    mostrarRecorde();
+  }
+  abrirVitoria(icone, titulo, texto);
+}
+function abrirVitoria(icone, titulo, texto) {
+  $('vIcone').textContent = icone; $('vTitulo').textContent = titulo; $('resumo').innerHTML = texto;
+  setTimeout(() => $('vitoria').classList.add('aberto'), 450);
+}
+// Desafio: o servidor confere as palavras e mede o tempo (o do relógio da tela é só visual).
+async function vencerDesafio() {
+  const id = partida && partida.id;
+  abrirVitoria('⏳', 'Conferindo...', 'Enviando seu tempo ao servidor.');
+  try {
+    const r = await chamar('/cacapalavras/finalizar', { id, achadas:Object.values(posAchadas) });
+    recordeServ = r.recorde || recordeServ;
+    let icone = '🏆', titulo = 'NOVO RECORDE!', texto = `Seu tempo: ${formatar(r.ms)}`;
+    if (r.novoRecorde) {
+      texto += r.antes ? `<br>${$('nome').value.trim()} passou ${r.antes.nome} (${formatar(r.antes.ms)}).<br>Agora o recorde é seu, até alguém te vencer.` : `<br>Você abriu o ranking! O recorde é seu, até alguém te vencer.`;
+    } else {
+      icone = '🎉'; titulo = 'Quase!';
+      texto += r.antes ? `<br>Faltaram ${formatar(r.ms - r.antes.ms)} para passar ${r.antes.nome} (${formatar(r.antes.ms)}).` : '';
+    }
+    mostrarRecorde();
+    abrirVitoria(icone, titulo, texto + '<br>Na próxima, a grade muda de lugar.');
+  } catch (e) {
+    abrirVitoria('⚠️', 'Não consegui confirmar', (e.message || 'Erro de conexão.') + '<br>Tente de novo.');
+  }
+}
+function confirmarZerar(btn, rotulo, acao) {
+  if (!btn.classList.contains('confirma')) {
+    btn.classList.add('confirma'); btn.textContent = 'Toque de novo para zerar';
+    btn._t = setTimeout(() => { btn.classList.remove('confirma'); btn.textContent = rotulo; }, 3000);
+    return;
+  }
+  clearTimeout(btn._t); btn.classList.remove('confirma'); btn.textContent = rotulo; acao();
+}
+$('zerar').onclick = () => confirmarZerar($('zerar'), 'Zerar', () => { apagar('cp_recorde_facil'); apagar('cp_recorde_dificil'); mostrarRecorde(); });
+
+// ---------- Fluxo ----------
+function novoJogo() {
+  pararRelogio(); $('relogio').textContent = '0:00';
+  achadas = new Set(); cor = 0; ini = null; sel = []; partida = null; posAchadas = {};
+  const desafio = modo === 'desafio';
+  // No desafio a grade só é criada no toque em "Começar" (antes disso não existe letra nenhuma na tela)
+  if (desafio) { N = NIVEIS.desafio.n; palavras = []; grade = []; desenhar(true); } else { montar(); desenhar(); }
+  mostrarRecorde();
+  const av = $('aviso'); av.className = ''; av.textContent = 'Arraste o dedo sobre as letras para marcar uma palavra.';
+  $('vitoria').classList.remove('aberto');
+  $('capa').hidden = !desafio;
+  $('tabuleiro').classList.toggle('borrado', desafio);
+  if (desafio) { atualizarCapa(); av.textContent = 'Toque em Começar: o tempo corre assim que a grade aparecer.'; carregarInfo(); }
+}
+function atualizarCapa() {
+  const ok = $('nome').value.trim().length >= 2;
+  $('comecar').disabled = !ok;
+  $('capaTexto').textContent = ok ? 'Pronto? O tempo começa quando você tocar.' : 'Digite seu nome (mín. 2 letras) para começar.';
+}
+$('nome').addEventListener('input', () => { gravar('cp_nome', $('nome').value); atualizarCapa(); });
+$('comecar').onclick = async () => {
+  if (ocupado) return; ocupado = true; $('comecar').disabled = true;
+  try {
+    const j = await chamar('/cacapalavras/iniciar', { nome:$('nome').value });
+    partida = j; N = j.n; grade = j.grade.map(l => l.split(''));
+    palavras = j.palavras.map(nome => ({ nome, w:semAcento(nome) }));
+    $('capa').hidden = true; $('tabuleiro').classList.remove('borrado');
+    $('nome').disabled = true;
+    desenhar();                  // a grade aparece...
+    iniciarRelogio();            // ...e o tempo começa no mesmo instante (o do servidor começou ao responder)
+    $('aviso').textContent = 'Valendo! Arraste o dedo sobre as letras.';
+  } catch (e) {
+    $('capaTexto').textContent = e.message || 'Sem conexão. Tente de novo.';
+  } finally { ocupado = false; $('comecar').disabled = $('nome').value.trim().length < 2; }
+};
+
+function abrir(m) {
+  modo = m;
+  const desafio = m === 'desafio';
+  $('menu').hidden = true; $('jogo').hidden = false;
+  $('nivel').hidden = desafio; $('tituloDesafio').hidden = !desafio;
+  $('rotuloTempo').hidden = desafio; $('relogio').classList.remove('oculto');
+  $('recPessoal').hidden = desafio; $('blocoDesafio').hidden = !desafio;
+  $('dica').hidden = desafio; $('novo').textContent = desafio ? '🔄 Tentar de novo' : '🔄 Novo jogo';
+  $('nome').disabled = false;
+  for (const x of $('nivel').children) x.classList.toggle('ativo', x.dataset.n === m);
+  $('nota').innerHTML = desafio
+    ? 'O recorde fica no servidor e vale para todos os jogadores.<br>A grade muda de lugar a cada tentativa.'
+    : 'As palavras vêm das categorias cadastradas.';
+  novoJogo();
+}
+function menu() {
+  pararRelogio(); $('vitoria').classList.remove('aberto');
+  $('jogo').hidden = true; $('menu').hidden = false; placarMenu();
+}
+function placarMenu() {
+  const g = lerGlobal(), f = lerRecorde('facil'), d = lerRecorde('dificil');
+  $('placarMenu').innerHTML = `🏆 Recorde do desafio: ` + (g.vazio ? 'ninguém ainda' : `<b>${g.nome}</b> — ${formatar(g.ms)}`) +
+    `<br>⏱️ Seus melhores: fácil ${f ? formatar(f) : '—'} · difícil ${d ? formatar(d) : '—'}`;
+}
+
+$('irNormal').onclick = () => abrir('facil');
+$('irDesafio').onclick = () => abrir('desafio');
+$('voltar').onclick = menu;
+$('sair').onclick = menu;
+$('novo').onclick = () => { $('nome').disabled = false; novoJogo(); };
+$('denovo').onclick = () => { $('nome').disabled = false; novoJogo(); };
+$('dica').onclick = () => {
+  const falta = palavras.filter(p => !achadas.has(p.w)); if (!falta.length) return;
+  const p = falta[Math.floor(Math.random()*falta.length)]; const el = celula(p.r0, p.c0);
+  el.classList.add('sel'); setTimeout(() => el.classList.remove('sel'), 1400);
+  $('aviso').className = ''; $('aviso').innerHTML = `<span>💡</span><span>Procure <b>${p.nome}</b>: comece pela letra destacada.</span>`;
+};
+$('usaTempo').onchange = e => $('relogio').classList.toggle('oculto', !e.target.checked);
+$('nivel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  modo = b.dataset.n;
+  for (const x of $('nivel').children) x.classList.toggle('ativo', x === b);
+  novoJogo();
+});
+
+$('nome').value = ler('cp_nome') || '';
+if (NOEAPP) $('irSite').hidden = true;
+placarMenu(); carregarInfo();
+window.__jogo = () => ({ palavras, grade, achadas: [...achadas], N, modo, jogando });
+</script>
+</body>
+</html>
