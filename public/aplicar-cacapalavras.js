@@ -98,12 +98,17 @@ if (fs.existsSync(fLista)) {
   let { s, crlf } = lerf(fLista)
   if (s.includes("navigate('Cacapalavras')")) console.log('OK  ListaPrestadores.tsx ja tinha o botao')
   else {
-    const m = s.match(/<TouchableOpacity\s+style=\{styles\.footerFixoBtn\}\s+onPress=\{\(\) => navigation\.navigate\('Fofocas'\)\}\s*>[\s\S]*?<\/TouchableOpacity>\n/)
-    if (!m) falha('botao Fofocas nao encontrado em ListaPrestadores.tsx (me mande esse arquivo)')
+    // acha o botao do Mural/Fofocas (TouchableOpacity ou Botao3D) e copia ele como botao do jogo
+    const pos = s.indexOf("navigate('Fofocas')")
+    const ini = pos < 0 ? -1 : s.lastIndexOf('<', pos)
+    const tag = ini < 0 ? null : (s.slice(ini).match(/^<([A-Za-z0-9]+)/) || [])[1]
+    const fimTag = tag ? s.indexOf('</' + tag + '>', pos) : -1
+    if (!tag || fimTag < 0) falha('botao Fofocas/Mural nao encontrado em ListaPrestadores.tsx (me mande esse arquivo)')
     else {
-      const ini = s.indexOf(m[0]); const ind = s.slice(s.lastIndexOf('\n', ini) + 1, ini).replace(/\S[\s\S]*$/, '')
-      const botao = ind + "<TouchableOpacity\n" + ind + "  style={styles.footerFixoBtn}\n" + ind + "  onPress={() => navigation.navigate('Cacapalavras')}\n" + ind + ">\n" + ind + "  <Text style={styles.footerFixoBtnText}>🧩 Jogo</Text>\n" + ind + "</TouchableOpacity>\n"
-      s = s.replace(m[0], m[0] + botao)
+      const fim = s.indexOf('\n', fimTag) + 1
+      const original = s.slice(s.lastIndexOf('\n', ini) + 1, fim)
+      let botao = original.replace("navigate('Fofocas')", "navigate('Cacapalavras')").replace(/(<Text[^>]*>)[^<]*(<\/Text>)/, '$1🧩 Jogo$2')
+      s = s.slice(0, fim) + botao + s.slice(fim)
       gravar(fLista, s, crlf); console.log('OK  ListaPrestadores.tsx (botao 🧩 Jogo)')
     }
   }
