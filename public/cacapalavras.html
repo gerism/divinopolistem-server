@@ -338,12 +338,49 @@ gradeEl.addEventListener('pointermove', e => {
   const p = celulaSob(e); if (!p) return;
   sel = linha(ini, p); pintar();
 });
+// Linha reta a partir de (r,c), na direcao (sr,sc), com 'len' celulas (null se sair da grade)
+function reta(r, c, sr, sc, len) {
+  const pts = [];
+  for (let i = 0; i < len; i++) {
+    const rr = r + sr*i, cc = c + sc*i;
+    if (rr < 0 || rr >= N || cc < 0 || cc >= N) return null;
+    pts.push([rr, cc]);
+  }
+  return pts;
+}
+// O dedo nao e preciso: se a marcacao ficou 1 celula fora (comeco, fim ou direcao), ainda vale
+// quando a linha, assim corrigida, forma EXATAMENTE uma palavra que falta.
+function acharPalavra(a, b, L) {
+  const falta = palavras.filter(p => !achadas.has(p.w));
+  const ang = Math.round(Math.atan2(b.r - a.r, b.c - a.c) / (Math.PI/4));
+  const tentativas = [];
+  for (const dk of [0, -1, 1]) {
+    const k = ang + dk, sr = Math.round(Math.sin(k*Math.PI/4)), sc = Math.round(Math.cos(k*Math.PI/4));
+    for (const dl of [0, -1, 1]) for (const dr0 of [0, -1, 1]) for (const dc0 of [0, -1, 1]) {
+      const custo = Math.abs(dk)*3 + Math.abs(dl)*2 + (dr0 || dc0 ? 2 : 0);
+      tentativas.push({ custo, r:a.r+dr0, c:a.c+dc0, sr, sc, len:L+dl });
+    }
+  }
+  tentativas.sort((x, y) => x.custo - y.custo);
+  for (const t of tentativas) {
+    if (t.len < 3 || (!t.sr && !t.sc)) continue;
+    const pts = reta(t.r, t.c, t.sr, t.sc, t.len); if (!pts) continue;
+    const txt = pts.map(([r, c]) => grade[r][c]).join(''), rev = txt.split('').reverse().join('');
+    const alvo = falta.find(p => p.w === txt || p.w === rev);
+    if (alvo) return { alvo, pts };
+  }
+  return null;
+}
 function soltar() {
   if (!ini) return;
   const txt = sel.map(([r,c]) => grade[r][c]).join('');
   const rev = txt.split('').reverse().join('');
-  const alvo = palavras.find(p => !achadas.has(p.w) && (p.w === txt || p.w === rev));
-  if (alvo) marcar(alvo, sel.slice());
+  let alvo = palavras.find(p => !achadas.has(p.w) && (p.w === txt || p.w === rev)), pts = sel.slice();
+  if (!alvo && sel.length >= 3) {
+    const f = acharPalavra({ r:sel[0][0], c:sel[0][1] }, { r:sel[sel.length-1][0], c:sel[sel.length-1][1] }, sel.length);
+    if (f) { alvo = f.alvo; pts = f.pts; }
+  }
+  if (alvo) marcar(alvo, pts);
   ini = null; sel = []; pintar();
 }
 gradeEl.addEventListener('pointerup', soltar);
