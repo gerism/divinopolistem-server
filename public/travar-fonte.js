@@ -8,17 +8,17 @@ const f = path.join(raiz, 'index.js')
 if (!fs.existsSync(f)) { console.log('ERRO: index.js nao encontrado em ' + raiz); process.exit(1) }
 const bruto = fs.readFileSync(f, 'utf8'), crlf = bruto.includes('\r\n')
 let s = bruto.replace(/\r\n/g, '\n')
-if (s.includes('TRAVAR-FONTE-V2')) { console.log('OK  ja estava feito (versao nova)'); process.exit(0) }
+if (s.includes('TRAVAR-FONTE-V3')) { console.log('OK  ja estava feito (versao nova)'); process.exit(0) }
 
-// tira a versao antiga (nao funcionava no RN 0.86)
-const velho = s.indexOf('// TRAVAR-FONTE:')
+// tira as versoes anteriores (a 1 nao funcionava no RN 0.86; a 2 usava require(variavel), que o Metro nao aceita)
+const velho = s.indexOf('// TRAVAR-FONTE')
 if (velho >= 0) {
   const fimVelho = s.indexOf('\n})();', velho)
   if (fimVelho < 0) { console.log('ERRO: bloco antigo nao reconhecido (me mande o index.js)'); process.exit(1) }
   s = s.slice(0, velho) + s.slice(fimVelho + '\n})();'.length).replace(/^\n+/, '')
 }
 
-const bloco = `// TRAVAR-FONTE-V2: o tamanho das letras nao muda com a configuracao de fonte do celular
+const bloco = `// TRAVAR-FONTE-V3: o tamanho das letras nao muda com a configuracao de fonte do celular
 ;(() => {
   const RN = require('react-native');
   const React = require('react');
@@ -31,19 +31,18 @@ const bloco = `// TRAVAR-FONTE-V2: o tamanho das letras nao muda com a configura
   React.createElement = function (type, props, ...resto) {
     return criar.call(this, type, mexer(type, props), ...resto);
   };
-  ['react/jsx-runtime', 'react/jsx-dev-runtime'].forEach((nome) => {
-    try {
-      const rt = require(nome);
-      ['jsx', 'jsxs', 'jsxDEV'].forEach((fn) => {
-        const orig = rt[fn];
-        if (typeof orig === 'function') {
-          rt[fn] = function (type, props, ...resto) {
-            return orig.call(this, type, mexer(type, props), ...resto);
-          };
-        }
-      });
-    } catch (e) {}
-  });
+  const trocar = (rt) => {
+    ['jsx', 'jsxs', 'jsxDEV'].forEach((fn) => {
+      const orig = rt[fn];
+      if (typeof orig === 'function') {
+        rt[fn] = function (type, props, ...resto) {
+          return orig.call(this, type, mexer(type, props), ...resto);
+        };
+      }
+    });
+  };
+  try { trocar(require('react/jsx-runtime')); } catch (e) {}
+  try { trocar(require('react/jsx-dev-runtime')); } catch (e) {}
 })();
 
 `
@@ -51,6 +50,6 @@ const i = s.indexOf('AppRegistry.registerComponent')
 if (i < 0) { console.log('ERRO: AppRegistry.registerComponent nao encontrado (me mande o index.js)'); process.exit(1) }
 const ini = s.lastIndexOf('\n', i) + 1
 s = s.slice(0, ini) + bloco + s.slice(ini)
-if (!fs.existsSync(f + '.bak-fonte2')) fs.copyFileSync(f, f + '.bak-fonte2')
+if (!fs.existsSync(f + '.bak-fonte3')) fs.copyFileSync(f, f + '.bak-fonte3')
 fs.writeFileSync(f, crlf ? s.replace(/\n/g, '\r\n') : s)
 console.log('OK  index.js: letras travadas. Gere o app de novo (ou recarregue o debug) para valer.')
