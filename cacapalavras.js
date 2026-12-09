@@ -3,8 +3,9 @@
 //  - O servidor cria uma GRADE NOVA a cada tentativa ("Começar") e guarda a hora.
 //  - Ao terminar, o app manda onde achou cada palavra; o servidor confere
 //    tudo e mede o tempo sozinho (o celular não consegue mexer no tempo).
-//  - Só existe 1 recorde (o menor tempo). Quem passar vira o recordista.
-// Usa só o próprio banco (tabela cacapalavras_recorde, criada sozinha).
+//  - Ranking Top 5 (menor tempo de cada jogador). O 1º lugar é o recorde.
+// Ranking: guarda o melhor tempo de cada jogador (por nome); a página mostra os 5 primeiros.
+// Usa só o próprio banco (tabela cacapalavras_ranking, criada sozinha).
 // ============================================
 const express = require('express');
 const crypto = require('crypto');
@@ -13,7 +14,7 @@ const N = 15;
 const QTD = 14;
 const DIRS = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
 const LETRAS = 'AAAAAEEEEEIIIIOOOOUURRRSSSTTNNLLCCDDMMPPBGFHVJQXZ';
-const TEMPO_MINIMO_MS = 10000;            // mais rápido que isso é impossível
+const TEMPO_MINIMO_MS = Number(process.env.CACAPALAVRAS_TEMPO_MINIMO_MS) || 30000;            // 14 palavras em menos de 30 s é impossível para uma pessoa
 const VALIDADE_TENTATIVA_MS = 40 * 60 * 1000;
 
 const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
@@ -111,21 +112,33 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
 
   function garantirTabela() {
     if (!tabelaPronta) {
-      tabelaPronta = pool.query(`
-        CREATE TABLE IF NOT EXISTS cacapalavras_recorde (
-          id INTEGER PRIMARY KEY DEFAULT 1,
-          nome TEXT NOT NULL,
-          ms INTEGER NOT NULL,
-          criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
-        )`).catch(e => { tabelaPronta = null; throw e; });
+      tabelaPronta = (async () => {
+        const { rows } = await pool.query("SELECT to_regclass('cacapalavras_ranking') AS t");
+        const existia = !!(rows[0] && rows[0].t);
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS cacapalavras_ranking (
+            chave TEXT PRIMARY KEY,
+            nome TEXT NOT NULL,
+            ms INTEGER NOT NULL,
+            criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+          )`);
+        if (!existia) {   // 1ª vez: aproveita o recorde antigo (tabela de 1 linha), se houver
+          try {
+            await pool.query(`INSERT INTO cacapalavras_ranking (chave, nome, ms, criado_em)
+              SELECT lower(regexp_replace(nome, '\\s', '', 'g')), nome, ms, criado_em FROM cacapalavras_recorde
+              ON CONFLICT (chave) DO NOTHING`);
+          } catch (e) { /* tabela antiga nao existe: tudo bem */ }
+        }
+      })().catch(e => { tabelaPronta = null; throw e; });
     }
     return tabelaPronta;
   }
-  async function lerRecorde() {
+  async function lerTop5() {
     await garantirTabela();
-    const { rows } = await pool.query('SELECT nome, ms FROM cacapalavras_recorde WHERE id = 1');
-    return rows[0] || null;
+    const { rows } = await pool.query('SELECT nome, ms FROM cacapalavras_ranking ORDER BY ms ASC, criado_em ASC LIMIT 5');
+    return rows;
   }
+  const chaveDoNome = nome => String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '');
   function limparVelhas() {
     const agora = Date.now();
     for (const [id, t] of tentativas) if (agora - t.inicio > VALIDADE_TENTATIVA_MS) tentativas.delete(id);
@@ -135,7 +148,7 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
   // Dados para a página: nome da marca, categorias (jogo normal) e recorde atual.
   router.get('/cacapalavras/info', async (req, res) => {
     try {
-      res.json({ marca, cores: cores || null, categorias: categorias.filter(c => /^[A-Za-zÀ-ÿ]+$/.test(c) && semAcento(c).length >= 4 && semAcento(c).length <= 12), recorde: await lerRecorde() });
+      res.json({ marca, cores: cores || null, categorias: categorias.filter(c => /^[A-Za-zÀ-ÿ]+$/.test(c) && semAcento(c).length >= 4 && semAcento(c).length <= 12), recorde: (await lerTop5())[0] || null, top5: await lerTop5() });
     } catch (e) {
       console.error('cacapalavras/info:', e.message);
       res.status(500).json({ erro: 'Erro no servidor.' });
@@ -188,14 +201,20 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
       const ms = fim - t.inicio;
       if (ms < TEMPO_MINIMO_MS) return res.status(400).json({ erro: 'Tempo inválido.' });
       await garantirTabela();
-      const antes = await lerRecorde();
+      const chave = chaveDoNome(t.nome);
+      const antes = (await lerTop5())[0] || null;
       const gravou = await pool.query(
-        `INSERT INTO cacapalavras_recorde (id, nome, ms) VALUES (1, $1, $2)
-         ON CONFLICT (id) DO UPDATE SET nome = EXCLUDED.nome, ms = EXCLUDED.ms, criado_em = now()
-         WHERE cacapalavras_recorde.ms > EXCLUDED.ms
-         RETURNING nome, ms`, [t.nome, ms]);
-      const novoRecorde = gravou.rows.length > 0;
-      res.json({ ms, novoRecorde, antes, recorde: novoRecorde ? gravou.rows[0] : antes });
+        `INSERT INTO cacapalavras_ranking (chave, nome, ms) VALUES ($1, $2, $3)
+         ON CONFLICT (chave) DO UPDATE SET nome = EXCLUDED.nome, ms = EXCLUDED.ms, criado_em = now()
+         WHERE cacapalavras_ranking.ms > EXCLUDED.ms
+         RETURNING ms`, [chave, t.nome, ms]);
+      const melhorou = gravou.rows.length > 0;
+      const meu = (await pool.query('SELECT ms FROM cacapalavras_ranking WHERE chave = $1', [chave])).rows[0];
+      const meuMelhor = meu ? meu.ms : ms;
+      const acima = (await pool.query('SELECT COUNT(*)::int AS n FROM cacapalavras_ranking WHERE ms < $1 AND chave <> $2', [meuMelhor, chave])).rows[0];
+      const posicao = (acima ? acima.n : 0) + 1;       // posicao do MELHOR tempo do jogador
+      const top5 = await lerTop5();
+      res.json({ ms, melhorou, meuMelhor, posicao, novoRecorde: melhorou && posicao === 1, antes, top5, recorde: top5[0] || null });
     } catch (e) {
       console.error('cacapalavras/finalizar:', e.message);
       res.status(500).json({ erro: 'Erro no servidor.' });
@@ -207,7 +226,7 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
     if (!req.body || req.body.senha !== adminSenha()) return res.status(401).json({ erro: 'Senha incorreta.' });
     try {
       await garantirTabela();
-      await pool.query('DELETE FROM cacapalavras_recorde WHERE id = 1');
+      await pool.query('DELETE FROM cacapalavras_ranking');
       res.json({ ok: true });
     } catch (e) {
       console.error('cacapalavras/zerar:', e.message);

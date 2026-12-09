@@ -136,6 +136,14 @@
     #corpo.lateral .cel.sel { transform:scale(1.15); }
     #capa { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px; z-index:3; }
     #capa p { margin:0; font-weight:700; color:var(--texto); font-size:15px; }
+    #capaRanking { width:100%; max-width:300px; background:rgba(255,255,255,.92); border-radius:12px; padding:8px 10px; font-size:13px; }
+    #capaRanking b { display:block; text-align:left; margin-bottom:2px; color:var(--azul); }
+    .rk { display:flex; align-items:center; gap:8px; padding:3px 0; font-weight:700; }
+    .rk .pos { width:26px; text-align:center; }
+    .rk .nm { flex:1; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rk .tp { font-variant-numeric:tabular-nums; color:var(--suave); }
+    .rk.eu { background:#fff7cc; border-radius:8px; }
+    .rk.vazio { color:var(--suave); font-weight:600; justify-content:center; }
     #capa #capaRegras { font-weight:600; font-size:13px; line-height:1.45; color:var(--suave); background:rgba(255,255,255,.92); border-radius:12px; padding:10px 12px; max-width:300px; }
     #comecar { border:0; background:linear-gradient(135deg,#b45309,#f59e0b); color:#fff; font-weight:800; font-size:18px; padding:14px 30px; border-radius:16px; cursor:pointer; box-shadow:0 6px 18px rgba(180,83,9,.4); }
     #comecar:disabled { background:#cbd5e1; box-shadow:none; color:#64748b; }
@@ -147,6 +155,7 @@
     </div>
     <div id="capa" hidden>
       <p id="capaTexto">Digite seu nome para começar.</p>
+      <div id="capaRanking"></div>
       <p id="capaRegras">📌 As palavras podem estar na <b>horizontal</b>, na <b>vertical</b> e na <b>diagonal</b>, escritas <b>de frente para trás ou de trás para frente</b>. Algumas se cruzam e há pedaços parecidos para confundir. Só vale a palavra inteira!</p>
       <button id="comecar" type="button" disabled>▶ Começar</button>
     </div>
@@ -216,7 +225,7 @@ const LETRAS = 'AAAAAEEEEEIIIIOOOOUURRRSSSTTNNLLCCDDMMPPBGFHVJQXZ';
 let modo = 'facil';           // 'facil' | 'dificil' | 'desafio'
 let N, grade, palavras, achadas = new Set(), cor = 0, tInicio = 0, tTimer = null, jogando = false;
 let ini = null, fim = null, sel = [], rnd = Math.random;
-let partida = null, posAchadas = {}, recordeServ = null, ocupado = false;
+let partida = null, posAchadas = {}, recordeServ = null, top5Serv = [], ocupado = false;
 
 const $ = id => document.getElementById(id);
 const gradeEl = $('grade');
@@ -232,6 +241,16 @@ function ler(k) { try { const v = localStorage.getItem(k); if (v !== null) retur
 function gravar(k, v) { memoria[k] = v; try { localStorage.setItem(k, v); } catch {} }
 function apagar(k) { delete memoria[k]; try { localStorage.removeItem(k); } catch {} }
 const lerRecorde = n => { const v = ler('cp_recorde_' + n); return v ? (+v || null) : null; };
+// Ranking Top 5 do desafio (fica no servidor, vale para todos os jogadores)
+const MEDALHAS = ['🥇', '🥈', '🥉', '4º', '5º'];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function rankingHtml(lista, meuNome) {
+  if (!lista || !lista.length) return '<div class="rk vazio">Ninguém no ranking ainda — seja o primeiro!</div>';
+  const meu = String(meuNome || '').trim().toLowerCase();
+  return lista.map((x, i) => `<div class="rk${String(x.nome).trim().toLowerCase() === meu ? ' eu' : ''}"><span class="pos">${MEDALHAS[i]}</span><span class="nm">${esc(x.nome)}</span><span class="tp">${preciso(x.ms)}</span></div>`).join('');
+}
+function pintarRankingCapa() { const el = $('capaRanking'); if (el) el.innerHTML = '<b>🏆 Top 5</b>' + rankingHtml(top5Serv, $('nome').value); }
+
 // Recorde do desafio: fica no servidor e vale para todos os jogadores.
 const lerGlobal = () => recordeServ || { nome:'—', ms:0, vazio:true };
 async function chamar(rota, corpo) {
@@ -246,9 +265,9 @@ async function carregarInfo() {
     $('marca').textContent = j.marca || '';
     if (j.cores) { const s = document.documentElement.style; s.setProperty('--azul', j.cores.azul); s.setProperty('--azul2', j.cores.azul2); $('topoMarca').style.background = `linear-gradient(135deg,${j.cores.escuro},${j.cores.azul2})`; }
     if (Array.isArray(j.categorias) && j.categorias.length >= 12) CATEGORIAS = j.categorias;
-    recordeServ = j.recorde || null;
+    recordeServ = j.recorde || null; top5Serv = j.top5 || [];
   } catch {}
-  placarMenu(); if (modo === 'desafio' && !$('jogo').hidden) mostrarRecorde();
+  placarMenu(); pintarRankingCapa(); if (modo === 'desafio' && !$('jogo').hidden) mostrarRecorde();
 }
 
 // ---------- Montagem da grade ----------
@@ -348,23 +367,23 @@ function reta(r, c, sr, sc, len) {
   }
   return pts;
 }
-// O dedo nao e preciso: se a marcacao ficou 1 celula fora (comeco, fim ou direcao), ainda vale
-// quando a linha, assim corrigida, forma EXATAMENTE uma palavra que falta.
+// O dedo nao e preciso: se a marcacao ficou 1 celula fora no COMECO ou no FIM (na mesma linha e direcao),
+// ainda vale quando, assim corrigida, forma EXATAMENTE uma palavra que falta.
+// (Riscos soltos pela grade, fora da linha da palavra, nao contam.)
 function acharPalavra(a, b, L) {
   const falta = palavras.filter(p => !achadas.has(p.w));
-  const ang = Math.round(Math.atan2(b.r - a.r, b.c - a.c) / (Math.PI/4));
+  const k = Math.round(Math.atan2(b.r - a.r, b.c - a.c) / (Math.PI/4));
+  const sr = Math.round(Math.sin(k*Math.PI/4)), sc = Math.round(Math.cos(k*Math.PI/4));
+  if (!sr && !sc) return null;
   const tentativas = [];
-  for (const dk of [0, -1, 1]) {
-    const k = ang + dk, sr = Math.round(Math.sin(k*Math.PI/4)), sc = Math.round(Math.cos(k*Math.PI/4));
-    for (const dl of [0, -1, 1]) for (const dr0 of [0, -1, 1]) for (const dc0 of [0, -1, 1]) {
-      const custo = Math.abs(dk)*3 + Math.abs(dl)*2 + (dr0 || dc0 ? 2 : 0);
-      tentativas.push({ custo, r:a.r+dr0, c:a.c+dc0, sr, sc, len:L+dl });
-    }
+  for (const ini of [0, -1, 1]) for (const fim of [0, -1, 1]) {
+    if (Math.abs(ini) + Math.abs(fim) > 1) continue;     // so 1 ponta pode errar por 1 celula
+    tentativas.push({ custo:Math.abs(ini) + Math.abs(fim), r:a.r + sr*ini, c:a.c + sc*ini, len:L - ini + fim });
   }
   tentativas.sort((x, y) => x.custo - y.custo);
   for (const t of tentativas) {
-    if (t.len < 3 || (!t.sr && !t.sc)) continue;
-    const pts = reta(t.r, t.c, t.sr, t.sc, t.len); if (!pts) continue;
+    if (t.len < 3) continue;
+    const pts = reta(t.r, t.c, sr, sc, t.len); if (!pts) continue;
     const txt = pts.map(([r, c]) => grade[r][c]).join(''), rev = txt.split('').reverse().join('');
     const alvo = falta.find(p => p.w === txt || p.w === rev);
     if (alvo) return { alvo, pts };
@@ -444,16 +463,26 @@ async function vencerDesafio() {
   abrirVitoria('⏳', 'Conferindo...', 'Enviando seu tempo ao servidor.');
   try {
     const r = await chamar('/cacapalavras/finalizar', { id, achadas:Object.values(posAchadas) });
-    recordeServ = r.recorde || recordeServ;
-    let icone = '🏆', titulo = 'NOVO RECORDE!', texto = `Seu tempo: ${preciso(r.ms)}`;
+    recordeServ = r.recorde || recordeServ; top5Serv = r.top5 || top5Serv;
+    const nome = $('nome').value.trim();
+    const dif = ms => ((ms)/1000).toFixed(3).replace('.', ',');
+    let icone = '🎉', titulo, texto = `Seu tempo: ${preciso(r.ms)}`;
     if (r.novoRecorde) {
-      texto += r.antes ? `<br>${$('nome').value.trim()} passou ${r.antes.nome} (${preciso(r.antes.ms)}).<br>Agora o recorde é seu, até alguém te vencer.` : `<br>Você abriu o ranking! O recorde é seu, até alguém te vencer.`;
+      icone = '🏆'; titulo = 'NOVO RECORDE!';
+      const eu = r.antes && String(r.antes.nome).toLowerCase() === nome.toLowerCase();
+      texto += !r.antes ? '<br>Você abriu o ranking! O recorde é seu.' : eu ? `<br>Você melhorou o seu próprio recorde (antes: ${preciso(r.antes.ms)}).` : `<br>Você passou ${esc(r.antes.nome)} (${preciso(r.antes.ms)}) e é o 1º lugar!`;
+    } else if (r.melhorou && r.posicao <= 5) {
+      titulo = `Você está em ${r.posicao}º lugar!`;
+    } else if (!r.melhorou) {
+      titulo = 'Quase!';
+      texto += `<br>Seu melhor tempo continua ${preciso(r.meuMelhor)} (${r.posicao}º lugar).`;
     } else {
-      icone = '🎉'; titulo = 'Quase!';
-      texto += r.antes ? `<br>Faltaram ${((r.ms - r.antes.ms)/1000).toFixed(3).replace('.', ',')} s para passar ${r.antes.nome} (${preciso(r.antes.ms)}).` : '';
+      titulo = 'Boa!';
+      const quinto = top5Serv[4];
+      texto += `<br>Você ficou em ${r.posicao}º.` + (quinto ? ` Faltaram ${dif(r.ms - quinto.ms)} s para entrar no Top 5.` : '');
     }
-    mostrarRecorde();
-    abrirVitoria(icone, titulo, texto + '<br>Na próxima, a grade muda de lugar.');
+    mostrarRecorde(); placarMenu(); pintarRankingCapa();
+    abrirVitoria(icone, titulo, texto + '<div id="vRanking" style="margin-top:10px;text-align:left"><b>🏆 Top 5</b>' + rankingHtml(top5Serv, nome) + '</div><div style="margin-top:6px;font-size:13px">Na próxima, a grade muda de lugar.</div>');
   } catch (e) {
     abrirVitoria('⚠️', 'Não consegui confirmar', (e.message || 'Erro de conexão.') + '<br>Tente de novo.');
   }
@@ -487,7 +516,7 @@ function atualizarCapa() {
   $('comecar').disabled = !ok;
   $('capaTexto').textContent = ok ? 'Pronto? O tempo começa quando você tocar.' : 'Digite seu nome (mín. 2 letras) para começar.';
 }
-$('nome').addEventListener('input', () => { gravar('cp_nome', $('nome').value); atualizarCapa(); });
+$('nome').addEventListener('input', () => { gravar('cp_nome', $('nome').value); atualizarCapa(); pintarRankingCapa(); });
 $('comecar').onclick = async () => {
   if (ocupado) return; ocupado = true; $('comecar').disabled = true;
   try {
@@ -524,9 +553,9 @@ function menu() {
   $('jogo').hidden = true; $('menu').hidden = false; placarMenu();
 }
 function placarMenu() {
-  const g = lerGlobal(), f = lerRecorde('facil'), d = lerRecorde('dificil');
-  $('placarMenu').innerHTML = `🏆 Recorde do desafio: ` + (g.vazio ? 'ninguém ainda' : `<b>${g.nome}</b> — ${preciso(g.ms)}`) +
-    `<br>⏱️ Seus melhores: fácil ${f ? formatar(f) : '—'} · difícil ${d ? formatar(d) : '—'}`;
+  const f = lerRecorde('facil'), d = lerRecorde('dificil');
+  $('placarMenu').innerHTML = `<b>🏆 Top 5 do desafio</b>` + rankingHtml(top5Serv, $('nome').value) +
+    `<div style="margin-top:6px">⏱️ Seus melhores: fácil ${f ? formatar(f) : '—'} · difícil ${d ? formatar(d) : '—'}</div>`;
 }
 
 $('irNormal').onclick = () => abrir('facil');
