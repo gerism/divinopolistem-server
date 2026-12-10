@@ -234,6 +234,30 @@ function criarRotasCacapalavras({ pool, categorias, marca, cores, adminSenha, va
     }
   });
 
+  // Admin: poe (ou troca) um tempo no ranking, ex.: o recorde do dono pra desafiar os colegas.
+  router.post('/admin/cacapalavras/definir', async (req, res) => {
+    const b = req.body || {};
+    if (b.senha !== adminSenha()) return res.status(401).json({ erro: 'Senha incorreta.' });
+    const nome = String(b.nome || '').trim().slice(0, 30), ms = Math.round(Number(b.ms));
+    if (!nome || !(ms > 0)) return res.status(400).json({ erro: 'Informe nome e ms.' });
+    try {
+      await garantirTabela();
+      await pool.query(`INSERT INTO cacapalavras_ranking (chave, nome, ms) VALUES ($1, $2, $3)
+        ON CONFLICT (chave) DO UPDATE SET nome = EXCLUDED.nome, ms = EXCLUDED.ms, criado_em = now()`, [chaveDoNome(nome), nome, ms]);
+      res.json({ ok: true });
+    } catch (e) { console.error('cacapalavras/definir:', e.message); res.status(500).json({ erro: 'Erro no servidor.' }); }
+  });
+  // Admin: remove um jogador do ranking pelo nome.
+  router.post('/admin/cacapalavras/remover', async (req, res) => {
+    const b = req.body || {};
+    if (b.senha !== adminSenha()) return res.status(401).json({ erro: 'Senha incorreta.' });
+    try {
+      await garantirTabela();
+      const r = await pool.query('DELETE FROM cacapalavras_ranking WHERE chave = $1', [chaveDoNome(String(b.nome || ''))]);
+      res.json({ ok: true, removidos: r.rowCount });
+    } catch (e) { console.error('cacapalavras/remover:', e.message); res.status(500).json({ erro: 'Erro no servidor.' }); }
+  });
+
   return router;
 }
 
