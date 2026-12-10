@@ -420,9 +420,10 @@ document.getElementById('categoriaCriar').innerHTML = CATEGORIAS.map(
   try {
     const resp = await fetch('/admin/total-cadastros');
     const dados = await resp.json();
+    const pct = (n, t) => t ? (Math.round((n || 0) / t * 1000) / 10).toString().replace('.', ',') + '%' : '0%';
     document.getElementById('totalCadastros').textContent =
       `👥 ${dados.total} cadastro${dados.total === 1 ? '' : 's'} no total` +
-      ` · 🌐 ${dados.navegador ?? 0} pelo navegador · 📱 ${dados.app ?? 0} pelo app · 🛠️ ${dados.admin ?? 0} pelo admin`;
+      ` · 🌐 ${dados.navegador ?? 0} pelo navegador (${pct(dados.navegador, dados.total)}) · 📱 ${dados.app ?? 0} pelo app (${pct(dados.app, dados.total)}) · 🛠️ ${dados.admin ?? 0} pelo admin (${pct(dados.admin, dados.total)})`;
   } catch {
     document.getElementById('totalCadastros').textContent = '';
   }
