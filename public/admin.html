@@ -343,6 +343,11 @@
         <h2 style="font-size:14px; margin:0 0 6px; color:#e8a33d;">Caça-palavras</h2>
         <p style="font-size:12px; color:#bba9a0; margin:0 0 10px;">Zera o recorde do desafio (use depois dos testes).</p>
         <button class="acao" style="margin:0;" onclick="zerarRecordeJogo()">Zerar recorde do desafio</button>
+        <p style="font-size:12px; color:#bba9a0; margin:10px 0 6px;">Pôr/remover um jogador no ranking (tempo em minutos e segundos):</p>
+        <input type="text" id="jogoNome" placeholder="Nome (ex.: Gerinho)" style="margin-bottom:6px;">
+        <div style="display:flex; gap:6px; margin-bottom:6px;"><input type="number" id="jogoMin" placeholder="min" value="2" style="width:50%;"><input type="number" id="jogoSeg" placeholder="seg" value="17" style="width:50%;"></div>
+        <button class="acao" style="margin:0 6px 0 0;" onclick="definirTempoJogo()">Pôr no ranking</button>
+        <button class="acao" style="margin:0;" onclick="removerJogador()">Remover jogador</button>
         <div id="resultadoJogo" style="margin-top:8px; font-size:12.5px;"></div>
       </div>
 
@@ -1491,6 +1496,23 @@ async function excluirAnuncio(id) {
     wrap.appendChild(b);
   });
 })();
+async function jogoAdmin(rota, extra, okMsg) {
+  const senha = document.getElementById('senhaAnuncios').value.trim();
+  const resultado = document.getElementById('resultadoJogo');
+  if (!senha) { resultado.innerHTML = '<span class="erro">Preenche a senha acima.</span>'; return; }
+  const nome = document.getElementById('jogoNome').value.trim();
+  if (!nome) { resultado.innerHTML = '<span class="erro">Preenche o nome.</span>'; return; }
+  try {
+    const resp = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha, nome, ...extra() }) });
+    const d = await resp.json();
+    resultado.innerHTML = resp.ok ? `<span class="ok">✅ ${okMsg}</span>` : `<span class="erro">${d.erro || 'Erro.'}</span>`;
+  } catch { resultado.innerHTML = '<span class="erro">Erro de conexão.</span>'; }
+}
+function definirTempoJogo() {
+  jogoAdmin('/admin/cacapalavras/definir', () => ({ ms: (Number(document.getElementById('jogoMin').value || 0) * 60 + Number(document.getElementById('jogoSeg').value || 0)) * 1000 }), 'Tempo colocado no ranking.');
+}
+function removerJogador() { jogoAdmin('/admin/cacapalavras/remover', () => ({}), 'Jogador removido.'); }
+
 </script>
 </body>
 </html>
