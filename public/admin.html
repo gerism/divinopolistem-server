@@ -540,6 +540,7 @@ async function buscarNome() {
         </div>
         <div class="resultado-num">#${p.id}</div>
         <button class="btn-excluir" style="background:#6425eb;" onclick="abrirGaleria(${p.id})">🖼️ Fotos</button>
+        <button class="btn-excluir" style="background:#7c3aed;" onclick="mudarCategoria(${p.id}, '${String(p.categoria).replace(/'/g, "\\'")}')">🏷️ Categoria</button>
         <button class="btn-excluir" onclick="excluirPerfil(${p.id}, '${p.nome.replace(/'/g, "\\'")}')">🗑️ Excluir</button>
       </div>
       <div id="galeria-${p.id}" style="display:none; padding:8px 0;"></div>
@@ -690,6 +691,22 @@ async function marcarEnviado(n) {
     avisosManual.splice(n, 1);
     desenharListaManual();
   } catch (e) { alert('❌ ' + e.message); }
+}
+
+async function mudarCategoria(id, atual) {
+  const senha = document.getElementById('senhaBusca').value.trim();
+  if (!senha) { alert('Preenche a senha antes.'); return; }
+  const nova = prompt('Nova categoria (nome exato, ex.: Rebobinamento de Motores):', atual);
+  if (!nova || !nova.trim() || nova.trim() === atual) return;
+  try {
+    const resp = await fetch('/admin/prestadores/categoria', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha, id, categoria: nova.trim() })
+    });
+    const d = await resp.json();
+    if (resp.ok) { alert('✅ Categoria agora: ' + d.categoria); buscarNome(); }
+    else alert('❌ ' + (d.erro || 'Erro.'));
+  } catch { alert('❌ Erro de conexão.'); }
 }
 
 async function excluirPerfil(id, nome) {

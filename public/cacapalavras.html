@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Caça-Palavras</title>
+<title>Jogos</title>
 <style>
   :root { --azul:#1d4ed8; --azul2:#3b82f6; --fundo:#eef3ff; --card:#ffffff; --texto:#0f1b3d; --suave:#5b6b94; --amarelo:#fde047; --ouro:#b45309; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,8 +22,8 @@
     header h1 span { color:var(--amarelo); }
     header p { margin:4px 0 0; font-size:13px; opacity:.9; }
   </style>
-  <h1>Caça-Palavras <span id="marca"></span></h1>
-  <p>Ache os profissionais escondidos na grade</p>
+  <h1><span id="tituloTopo">Jogos</span> <span id="marca"></span></h1>
+  <p id="subTopo">Escolha um jogo e divirta-se</p>
 </header>
 
 <main>
@@ -48,7 +48,7 @@
     <span class="tag">Fácil e Difícil · seu melhor tempo fica salvo</span>
   </button>
   <button class="modo desafio" id="irDesafio" type="button">
-    <div class="t">🏆 Desafio online</div>
+    <div class="t">🏆 Caça-palavras: Desafio online</div>
     <div class="d">Grade bem difícil: palavras na diagonal e de trás para frente, com as mesmas palavras para todo mundo. Ache todas no menor tempo e seu nome vira o recorde, até alguém te vencer.</div>
     <span class="tag">Valendo recorde</span>
   </button>
@@ -84,7 +84,7 @@
   <div class="topo">
     <button class="voltar" id="voltar" type="button">← Menu</button>
     <div class="nivel" id="nivel"><button data-n="facil" class="ativo">Fácil</button><button data-n="dificil">Difícil</button></div>
-    <div class="titulo-desafio" id="tituloDesafio" hidden>🏆 Desafio online</div>
+    <div class="titulo-desafio" id="tituloDesafio" hidden>🏆 Caça-palavras: Desafio online</div>
     <div class="tempo">
       <label id="rotuloTempo"><input type="checkbox" id="usaTempo" checked> Cronômetro</label>
       <span id="relogio">0:00</span>
@@ -537,6 +537,7 @@ function abrir(m) {
   modo = m;
   const desafio = m === 'desafio';
   $('menu').hidden = true; $('jogo').hidden = false;
+  $('tituloTopo').textContent = 'Caça-Palavras'; $('subTopo').textContent = 'Ache os profissionais escondidos na grade';
   $('nivel').hidden = desafio; $('tituloDesafio').hidden = !desafio;
   $('rotuloTempo').hidden = desafio; $('relogio').classList.remove('oculto');
   $('recPessoal').hidden = desafio; $('blocoDesafio').hidden = !desafio;
@@ -551,10 +552,11 @@ function abrir(m) {
 function menu() {
   pararRelogio(); $('vitoria').classList.remove('aberto');
   $('jogo').hidden = true; $('menu').hidden = false; placarMenu();
+  $('tituloTopo').textContent = 'Jogos'; $('subTopo').textContent = 'Escolha um jogo e divirta-se';
 }
 function placarMenu() {
   const f = lerRecorde('facil'), d = lerRecorde('dificil');
-  $('placarMenu').innerHTML = `<b>🏆 Top 5 do desafio</b>` + rankingHtml(top5Serv, $('nome').value) +
+  $('placarMenu').innerHTML = `<b>🏆 Top 5 do Caça-palavras online</b>` + rankingHtml(top5Serv, $('nome').value) +
     `<div style="margin-top:6px">⏱️ Seus melhores: fácil ${f ? formatar(f) : '—'} · difícil ${d ? formatar(d) : '—'}</div>`;
 }
 

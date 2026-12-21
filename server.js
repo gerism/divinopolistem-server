@@ -1348,6 +1348,21 @@ app.post('/admin/buscar-nome', async (req, res) => {
   }
 });
 
+app.post('/admin/prestadores/categoria', async (req, res) => {
+  const { senha, id } = req.body || {};
+  const categoria = String((req.body || {}).categoria || '').trim().slice(0, 40);
+  if (senha !== ADMIN_PASSWORD) return res.status(401).json({ erro: 'Senha incorreta.' });
+  if (!id || !categoria) return res.status(400).json({ erro: 'Informe id e categoria.' });
+  try {
+    const r = await pool.query('UPDATE prestadores SET categoria = $1 WHERE id = $2 RETURNING id, nome, categoria', [categoria, id]);
+    if (!r.rows.length) return res.status(404).json({ erro: 'Cadastro nao encontrado.' });
+    res.json(r.rows[0]);
+  } catch (err) {
+    console.error('Erro ao mudar categoria (admin):', err);
+    res.status(500).json({ erro: 'Erro no servidor.' });
+  }
+});
+
 // Libera assinatura grátis por um número de dias (amigos/testadores)
 app.post('/admin/liberar-gratis', async (req, res) => {
   const { senha, id, dias } = req.body;

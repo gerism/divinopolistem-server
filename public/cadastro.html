@@ -72,6 +72,7 @@
   <div class="field">
     <label>Horário de funcionamento</label>
     <input type="text" id="horario" placeholder="Seg a sex, 8h às 18h">
+    <div id="horarioEstr" style="display:none;margin-top:10px"></div>
   </div>
 
   <div class="field">
@@ -104,6 +105,7 @@
   <div class="form-note"><a href="/recuperar.html" style="color:var(--spotlight); text-decoration:underline;">Já tem cadastro e perdeu o acesso? Recuperar</a></div>
 </form>
 
+<script src="horario.js"></script>
 <script>
 const API_BASE = window.location.origin;
 
@@ -247,6 +249,7 @@ function renderChipsCategoria() {
     btn.addEventListener('click', () => {
       categoriaEscolhida = btn.dataset.cat;
       renderChipsCategoria();
+      mostrarHorarioPorCategoria('horarioEstr', categoriaEscolhida);
       renderGaleria();
       const campoOutro = document.getElementById('campoOutraCategoria');
       campoOutro.style.display = categoriaEscolhida === 'Outro' ? 'block' : 'none';
@@ -517,6 +520,7 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
         whatsapp,
         descricao: document.getElementById('descricao').value.trim() || undefined,
         horario_funcionamento: document.getElementById('horario').value.trim() || undefined,
+        horario_estruturado: categoriaTemHorario(categoriaFinal) ? lerHorarioEstruturado('horarioEstr') : undefined,
         foto_url: fotoUrl,
         galeria: galeriaUrls,
         instagram_url: document.getElementById('instagram').value.trim() || undefined,
