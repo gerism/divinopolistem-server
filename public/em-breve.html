@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#621dd8">
+<script>
+  // Android: leva direto pra Play Store (mesmo com o site fechado). Com ?site=1 abre esta pagina normal.
+  const REDIRECIONAR_ANDROID = true;
+  (function () {
+    if (!REDIRECIONAR_ANDROID) return;
+    let verSite = false;
+    try {
+      if (new URLSearchParams(location.search).has('site')) sessionStorage.setItem('divinopolistem_ver_site', '1');
+      verSite = sessionStorage.getItem('divinopolistem_ver_site') === '1';
+    } catch (e) {
+      verSite = /[?&]site/.test(location.search);
+    }
+    if (!verSite && /Android/i.test(navigator.userAgent)) {
+      window.location.href = 'https://play.google.com/store/apps/details?id=com.divinopolistem';
+    }
+  })();
+</script>
 <title>DivinópolisTem — em breve</title>
 <style>
   * { box-sizing: border-box; }
