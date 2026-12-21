@@ -153,7 +153,7 @@ app.use(async (req, res, next) => {
   const caminho = req.path;
   const ehPagina = caminho === '/' || caminho.endsWith('.html');
   if (!ehPagina || PAGINAS_SEMPRE_ABERTAS.has(caminho)) return next();
-  if (caminho === '/cacapalavras.html' && req.query.app === '1') return next();   // jogo aberto de dentro do app
+  if ((caminho === '/cacapalavras.html' || caminho === '/memoria.html') && req.query.app === '1') return next();   // jogo aberto de dentro do app
   if (await siteEstaAberto()) return next();
   return res.status(200).sendFile(require('path').join(__dirname, 'public', 'em-breve.html'));
 });

@@ -35,6 +35,7 @@
     .modo { border:0; text-align:left; width:100%; border-radius:20px; padding:18px 18px 16px; cursor:pointer; color:#fff;
       box-shadow:0 6px 20px rgba(29,78,216,.22); display:block; font-family:inherit; }
     .modo.normal { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+    .modo.memoria { background:linear-gradient(135deg,#0f766e,#2dd4bf); }
     .modo.desafio { background:linear-gradient(135deg,#7c2d12,#f59e0b); }
     .modo .t { font-size:20px; font-weight:800; margin-bottom:4px; }
     .modo .d { font-size:14px; line-height:1.4; opacity:.95; }
@@ -51,6 +52,11 @@
     <div class="t">🏆 Caça-palavras: Desafio online</div>
     <div class="d">Grade bem difícil: palavras na diagonal e de trás para frente, com as mesmas palavras para todo mundo. Ache todas no menor tempo e seu nome vira o recorde, até alguém te vencer.</div>
     <span class="tag">Valendo recorde</span>
+  </button>
+  <button class="modo memoria" id="irMemoria" type="button">
+    <div class="t">🧠 Jogo da Memória</div>
+    <div class="d">Vire as cartas e ache os pares de ícones. Fácil, Médio e Difícil.</div>
+    <span class="tag">Seu melhor tempo fica salvo</span>
   </button>
   <div class="placar" id="placarMenu"></div>
   <a id="irSite" href="/" style="text-align:center;color:var(--azul);font-weight:700;font-size:14px;text-decoration:none">← Voltar para o site</a>
@@ -582,6 +588,7 @@ $('nivel').addEventListener('click', e => {
 
 $('nome').value = ler('cp_nome') || '';
 if (NOEAPP) $('irSite').hidden = true;
+$('irMemoria').onclick = () => { location.href = '/memoria.html' + (NOEAPP ? '?app=1' : ''); };
 placarMenu(); carregarInfo();
 window.__jogo = () => ({ palavras, grade, achadas: [...achadas], N, modo, jogando });
 </script>

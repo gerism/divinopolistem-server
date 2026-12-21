@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jogo da Memória</title>
+<style>
+  :root { --azul:#6d28d9; --azul2:#8b5cf6; --fundo:#f3efff; --texto:#0f1b3d; --suave:#5b6b94; --amarelo:#fde047; --ouro:#b45309; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; min-height:100vh; background:var(--fundo); color:var(--texto); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif; user-select:none; -webkit-user-select:none; }
+  [hidden] { display:none !important; }
+  header { background:linear-gradient(135deg,#4c1d95,var(--azul2)); color:#fff; padding:14px 16px; text-align:center; }
+  header h1 { margin:0; font-size:21px; } header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:560px; margin:0 auto; padding:14px 14px 28px; }
+  .niveis { display:flex; gap:8px; margin-bottom:10px; }
+  .niveis button { flex:1; padding:10px 4px; border-radius:12px; border:2px solid var(--azul); background:#fff; color:var(--azul); font-weight:800; font-size:14px; font-family:inherit; cursor:pointer; }
+  .niveis button.ativo { background:var(--azul); color:#fff; }
+  .barra { display:flex; justify-content:space-between; align-items:center; background:#fff; border-radius:14px; padding:10px 14px; font-weight:800; font-size:15px; box-shadow:0 1px 6px rgba(109,40,217,.12); margin-bottom:12px; }
+  .barra small { display:block; font-weight:600; font-size:11px; color:var(--suave); }
+  .grade { display:grid; gap:9px; }
+  .carta { touch-action:manipulation; position:relative; aspect-ratio:1/1; perspective:700px; cursor:pointer; }
+  .carta .miolo { position:absolute; inset:0; transition:transform .22s; transform-style:preserve-3d; }
+  .carta.virada .miolo { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:14px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .costas { background:linear-gradient(135deg,#4c1d95,#3b82f6); color:var(--amarelo); font-size:34px; font-weight:900; box-shadow:0 3px 8px rgba(109,40,217,.3); }
+  .frente { background:#fff; transform:rotateY(180deg); border:2px solid #e4dcff; }
+  .frente img { width:88%; height:88%; object-fit:contain; pointer-events:none; }
+  .carta.achada .frente { border-color:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.35); }
+  .carta.achada { animation:pula .4s; }
+  @keyframes pula { 50% { transform:scale(1.07); } }
+  .botoes { display:flex; gap:10px; margin-top:14px; }
+  .botoes button, .fim button { flex:1; padding:13px; border-radius:14px; border:0; background:var(--azul); color:#fff; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer; }
+  .botoes a { flex:1; padding:13px; border-radius:14px; background:#fff; color:var(--azul); font-weight:800; font-size:15px; text-align:center; text-decoration:none; border:2px solid var(--azul); }
+  .fim { position:fixed; inset:0; background:rgba(15,27,61,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
+  .fim .caixa { background:#fff; border-radius:22px; padding:24px 20px; text-align:center; max-width:340px; width:100%; }
+  .fim h2 { margin:0 0 8px; font-size:24px; } .fim p { margin:6px 0; font-size:15px; line-height:1.4; }
+  .fim .rec { color:var(--ouro); font-weight:800; }
+  .fim .acoes { display:flex; gap:10px; margin-top:16px; }
+  .fim .acoes a { flex:1; padding:13px; border-radius:14px; border:2px solid var(--azul); color:var(--azul); font-weight:800; text-decoration:none; font-size:15px; }
+</style>
+</head>
+<body>
+<header><h1>🧠 Jogo da Memória</h1><p>Vire as cartas e ache os pares</p></header>
+<main>
+  <div class="niveis" id="niveis">
+    <button data-n="facil">Fácil</button><button data-n="medio" class="ativo">Médio</button><button data-n="dificil">Difícil</button>
+  </div>
+  <div class="barra">
+    <div><span id="tempo">0:00</span><small>tempo</small></div>
+    <div><span id="jogadas">0</span><small>jogadas</small></div>
+    <div><span id="melhor">—</span><small>seu melhor</small></div>
+  </div>
+  <div class="grade" id="grade"></div>
+  <div class="botoes"><button id="novo" type="button">🔄 Novo jogo</button><a id="menu" href="/cacapalavras.html">← Jogos</a></div>
+</main>
+<div class="fim" id="fim" hidden><div class="caixa">
+  <h2>🎉 Parabéns!</h2><p id="fimTexto"></p><p class="rec" id="fimRec"></p>
+  <div class="acoes"><button id="denovo" type="button" style="flex:1;padding:13px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;font-size:15px;font-family:inherit;">Jogar de novo</button></div>
+</div></div>
+<script>
+const ICONES = ['academia','acougue','advocacia','autopecas-e-pneus','bar','barbeiro','cabeleireiro2','chaveiro','clinica','confeitaria','contabilidade','costureira','dentista','deposito-de-gas','diarista','eletricista','encanador','engenheiro','estudio-de-beleza','eventos-e-festas','farmacia','fotografo','frete-e-mudanca','fundicoes','funilaria','jardineiro','lanchonete','loja','manicure','marceneiro','martelinho','material-de-construcao','mecanico','motos','musica-e-bandas','oficina','padaria','pedreiro','personal-trainer','pet-shop-e-veterinario','pintor','posto-de-combustiveis','professor-particular','refrigeracao','restaurante','salao-de-festas-e-chacaras','serralheria2','supermercado','taxi','tecnico-de-informatica','tecnologia','transporte','uber'];
+const NIVEIS = { facil: { pares: 6, cols: 3 }, medio: { pares: 8, cols: 4 }, dificil: { pares: 12, cols: 4 } };
+const NOEAPP = /[?&]app=1/.test(location.search);
+const $ = id => document.getElementById(id);
+if (NOEAPP) $('menu').href = '/cacapalavras.html?app=1';
+let esperaErro = null, nivel = 'medio', viradas = [], achados = 0, jogadas = 0, travado = false, t0 = 0, relogio = null, comecou = false;
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const chaveRec = () => 'memoria_melhor_' + nivel;
+function lerMelhor() { try { return Number(localStorage.getItem(chaveRec())) || 0; } catch (e) { return 0; } }
+function mostrarMelhor() { const m = lerMelhor(); $('melhor').textContent = m ? fmt(m) : '—'; }
+function embaralhar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function novoJogo() {
+  clearInterval(relogio); if (esperaErro) { clearTimeout(esperaErro.t); esperaErro = null; } comecou = false; viradas = []; achados = 0; jogadas = 0; travado = false;
+  $('tempo').textContent = '0:00'; $('jogadas').textContent = '0'; $('fim').hidden = true; mostrarMelhor();
+  const cfg = NIVEIS[nivel];
+  const escolhidas = embaralhar(ICONES.slice()).slice(0, cfg.pares);
+  const cartas = embaralhar(escolhidas.concat(escolhidas));
+  const g = $('grade'); g.style.gridTemplateColumns = 'repeat(' + cfg.cols + ',1fr)';
+  g.innerHTML = '';
+  cartas.forEach(nome => {
+    const c = document.createElement('div'); c.className = 'carta'; c.dataset.nome = nome;
+    c.innerHTML = '<div class="miolo"><div class="face costas">?</div><div class="face frente"><img src="/categorias/' + nome + '.png" alt=""></div></div>';
+    let ultimo = 0; const tocar = e => { if (e.type === 'click' && Date.now() - ultimo < 600) return; if (e.type !== 'click') ultimo = Date.now(); virar(c); };
+    c.addEventListener('pointerdown', tocar); c.addEventListener('click', tocar);
+    g.appendChild(c);
+  });
+}
+function desvirarErro() { if (!esperaErro) return; clearTimeout(esperaErro.t); esperaErro.a.classList.remove('virada'); esperaErro.b.classList.remove('virada'); esperaErro = null; viradas = []; travado = false; }
+function virar(c) {
+  if (esperaErro && !c.classList.contains('virada') && !c.classList.contains('achada')) desvirarErro();
+  if (travado || c.classList.contains('virada') || c.classList.contains('achada')) return;
+  if (!comecou) { comecou = true; t0 = Date.now(); relogio = setInterval(() => { $('tempo').textContent = fmt(Date.now() - t0); }, 250); }
+  c.classList.add('virada'); viradas.push(c);
+  if (viradas.length < 2) return;
+  jogadas++; $('jogadas').textContent = jogadas; travado = true;
+  const [a, b] = viradas;
+  if (a.dataset.nome === b.dataset.nome) {
+    a.classList.add('achada'); b.classList.add('achada'); viradas = []; travado = false; achados++;
+    if (achados === NIVEIS[nivel].pares) setTimeout(venceu, 500);
+  } else {
+    esperaErro = { a, b, t: setTimeout(() => { a.classList.remove('virada'); b.classList.remove('virada'); viradas = []; travado = false; esperaErro = null; }, 650) };
+  }
+}
+function venceu() {
+  clearInterval(relogio);
+  const ms = Date.now() - t0, antes = lerMelhor();
+  $('fimTexto').textContent = 'Você achou todos os pares em ' + fmt(ms) + ' com ' + jogadas + ' jogadas.';
+  if (!antes || ms < antes) { try { localStorage.setItem(chaveRec(), String(ms)); } catch (e) {} $('fimRec').textContent = antes ? '🏆 Novo recorde seu!' : '🏆 Primeiro recorde salvo!'; }
+  else $('fimRec').textContent = 'Seu melhor: ' + fmt(antes);
+  mostrarMelhor(); $('fim').hidden = false;
+}
+$('niveis').querySelectorAll('button').forEach(b => b.onclick = () => {
+  nivel = b.dataset.n; $('niveis').querySelectorAll('button').forEach(x => x.classList.toggle('ativo', x === b)); novoJogo();
+});
+$('novo').onclick = novoJogo; $('denovo').onclick = novoJogo;
+novoJogo();
+</script>
+</body>
+</html>
