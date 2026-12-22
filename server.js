@@ -2104,6 +2104,21 @@ app.get('/prestadores/:id/anuncio', async (req, res) => {
 });
 
 // Lista TODOS os anúncios (ativos e inativos) — só pro admin gerenciar.
+// Tela de bloqueio do admin: confere a senha (com limite de tentativas erradas por IP).
+const tentativasAdmin = new Map();
+app.post('/admin/verificar-senha', (req, res) => {
+  const ip = req.ip || 'x';
+  const agora = Date.now();
+  const t = (tentativasAdmin.get(ip) || []).filter(x => agora - x < 10 * 60 * 1000);
+  if (t.length >= 10) return res.status(429).json({ erro: 'Muitas tentativas. Espere 10 minutos.' });
+  if (!ADMIN_PASSWORD || (req.body || {}).senha !== ADMIN_PASSWORD) {
+    t.push(agora); tentativasAdmin.set(ip, t);
+    return res.status(401).json({ erro: 'Senha incorreta.' });
+  }
+  tentativasAdmin.delete(ip);
+  res.json({ ok: true });
+});
+
 app.post('/admin/anuncios/listar', async (req, res) => {
   const { senha } = req.body;
   if (senha !== ADMIN_PASSWORD) return res.status(401).json({ erro: 'Senha incorreta.' });

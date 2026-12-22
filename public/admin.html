@@ -4,18 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin — DivinópolisTem</title>
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#1d5fd6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<link rel="icon" href="/admin-icon-v2-192.png">
+<link rel="apple-touch-icon" href="/admin-icon-v2-192.png">
 <style>
   body {
-    background: #17111d;
-    color: #f3e9dd;
+    background: #f1f5fd;
+    color: #14233f;
     font-family: -apple-system, Arial, sans-serif;
     display: flex;
     justify-content: center;
     padding: 40px 16px;
   }
   .card {
-    background: #241b2c;
-    border: 1px solid #362a41;
+    background: #ffffff;
+    border: 1px solid #d5def0;
     border-radius: 16px;
     padding: 28px;
     max-width: 460px;
@@ -29,24 +36,24 @@
     padding: 10px;
     text-align: center;
     border-radius: 10px;
-    background: #17111d;
-    border: 1px solid #362a41;
+    background: #f1f5fd;
+    border: 1px solid #d5def0;
     cursor: pointer;
     font-size: 13px;
     font-weight: 700;
-    color: #bba9a0;
+    color: #5b6b86;
   }
-  .tab.active { background: #e8a33d; color: #1a0f14; border-color: #e8a33d; }
+  .tab.active { background: #1d5fd6; color: #ffffff; border-color: #1d5fd6; }
   .painel { display: none; }
   .painel.active { display: block; }
-  label { display: block; font-size: 13px; margin: 16px 0 6px; color: #bba9a0; }
+  label { display: block; font-size: 13px; margin: 16px 0 6px; color: #5b6b86; }
   input, select, textarea {
     width: 100%;
     padding: 12px;
     border-radius: 10px;
-    border: 1px solid #362a41;
-    background: #17111d;
-    color: #f3e9dd;
+    border: 1px solid #d5def0;
+    background: #f1f5fd;
+    color: #14233f;
     font-size: 15px;
     box-sizing: border-box;
     font-family: inherit;
@@ -58,8 +65,8 @@
     padding: 14px;
     border: none;
     border-radius: 12px;
-    background: #e8a33d;
-    color: #1a0f14;
+    background: #1d5fd6;
+    color: #ffffff;
     font-weight: 800;
     font-size: 14.5px;
     cursor: pointer;
@@ -70,11 +77,11 @@
     font-size: 13.5px;
     line-height: 1.6;
   }
-  .ok { color: #6fcf97; }
+  .ok { color: #1e9e5a; }
   .erro { color: #eb5757; }
   .resultado-item {
-    background: #17111d;
-    border: 1px solid #362a41;
+    background: #f1f5fd;
+    border: 1px solid #d5def0;
     border-radius: 10px;
     padding: 10px 12px;
     margin-bottom: 8px;
@@ -83,11 +90,11 @@
     align-items: center;
     gap: 8px;
   }
-  .resultado-item:hover { border-color: #e8a33d; }
+  .resultado-item:hover { border-color: #1d5fd6; }
   .resultado-info { flex: 1; cursor: pointer; min-width: 0; }
   .resultado-nome { font-weight: 700; }
-  .resultado-meta { color: #bba9a0; font-size: 11.5px; margin-top: 2px; }
-  .resultado-num { color: #e8a33d; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .resultado-meta { color: #5b6b86; font-size: 11.5px; margin-top: 2px; }
+  .resultado-num { color: #1d5fd6; font-weight: 800; font-size: 16px; flex-shrink: 0; }
   .btn-excluir {
     flex-shrink: 0;
     background: none;
@@ -106,23 +113,23 @@
     width: 100%;
     padding: 10px;
     border-radius: 10px;
-    border: 1px solid #362a41;
+    border: 1px solid #d5def0;
     background: transparent;
-    color: #f3e9dd;
+    color: #14233f;
     font-size: 13px;
     cursor: pointer;
   }
   .denuncia-card {
-    background: #17111d;
-    border: 1px solid #362a41;
+    background: #f1f5fd;
+    border: 1px solid #d5def0;
     border-radius: 12px;
     padding: 14px;
     margin-top: 12px;
   }
   .denuncia-titulo { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .denuncia-sub { color: #bba9a0; font-size: 12px; margin-bottom: 8px; }
+  .denuncia-sub { color: #5b6b86; font-size: 12px; margin-bottom: 8px; }
   .denuncia-motivo {
-    background: #241b2c;
+    background: #ffffff;
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 12.5px;
@@ -134,33 +141,132 @@
     padding: 10px;
     border: none;
     border-radius: 10px;
-    background: #6fcf97;
+    background: #1e9e5a;
     color: #0b1f10;
     font-weight: 700;
     font-size: 12.5px;
     cursor: pointer;
   }
-  .vazio { color: #bba9a0; font-size: 13px; text-align: center; padding: 16px 0; }
+  .vazio { color: #5b6b86; font-size: 13px; text-align: center; padding: 16px 0; }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  body { padding: 0 0 40px; min-height: 100vh; background: radial-gradient(1200px 500px at 50% -120px, #ffffff 0%, #e9f0fc 60%); }
+  .card { background: transparent; border: none; padding: 0 14px; max-width: 560px; }
+  .topo { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
+    padding: 14px 14px 12px; margin: 0 -14px 6px; background: linear-gradient(135deg,#1d5fd6,#2f7bf0); border-bottom: 3px solid #e11d2e; border-radius: 0 0 18px 18px; box-shadow: 0 6px 18px rgba(29,95,214,.25); }
+  .logo { width: 46px; height: 46px; border-radius: 13px; background: #fff; color: #1d5fd6; font-weight: 900; font-size: 15px; letter-spacing: -.5px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo i { color: #e11d2e; font-style: normal; }
+  .topo-tit { flex: 1; min-width: 0; }
+  .titulo { font-size: 18px; font-weight: 800; line-height: 1.15; color: #fff; }
+  .subtitulo { font-size: 12px; color: rgba(255,255,255,.85); margin-top: 2px; }
+  .voltar { width: 40px; height: 40px; border-radius: 12px; border: 1px solid #fff; background: #fff; color: #1d5fd6; font-size: 20px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .instalar { border: none; border-radius: 10px; background: #e11d2e; color: #fff; font-weight: 800; font-size: 12.5px; padding: 10px 12px; cursor: pointer; flex-shrink: 0; }
+  .login { display: none; }
+  .tremer { animation: tremer .35s; border-color: #d62828 !important; }
+  @keyframes tremer { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  .senha-oculta { display: none !important; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+  .stat { background: #fff; border: 1px solid #d5def0; border-radius: 14px; padding: 12px 6px; text-align: center; box-shadow: 0 2px 10px rgba(29,95,214,.08); }
+  .stat b { display: block; font-size: 18px; color: #1d5fd6; font-weight: 800; }
+  .stat span { font-size: 11px; color: #5b6b86; }
+  .grupo { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #e11d2e; margin: 20px 4px 8px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: #fff; border: 1px solid #d5def0; border-radius: 16px; padding: 14px; color: #14233f;
+    font-family: inherit; cursor: pointer; transition: transform .1s, border-color .15s; box-shadow: 0 2px 10px rgba(29,95,214,.08); }
+  .tile:active { transform: scale(.97); border-color: #1d5fd6; }
+  .tile .ico { font-size: 26px; margin-bottom: 6px; }
+  .tile b { font-size: 15px; font-weight: 800; }
+  .tile small { font-size: 11.5px; color: #5b6b86; line-height: 1.3; }
+  .dica-instalar { margin: 22px 0 0; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed #b8c6e4; color: #5b6b86; font-size: 12.5px; line-height: 1.5; text-align: center; }
+  .painel.active { background: #fff; border: 1px solid #d5def0; border-radius: 18px; padding: 6px 16px 18px; margin-top: 14px; box-shadow: 0 2px 10px rgba(29,95,214,.08); }
+  .painel label { color: #33496e; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #1d5fd6; box-shadow: 0 0 0 3px rgba(29,95,214,.18); }
+  button.acao { background: linear-gradient(135deg,#2f7bf0,#1d5fd6); color: #fff; box-shadow: 0 4px 14px rgba(29,95,214,.25); }
+  button.acao:active { transform: scale(.98); }
+  button.acao + button.acao { margin-top: 8px !important; }
+  .btn-atualizar { padding: 12px; border-radius: 12px; margin-top: 12px; font-weight: 700; color: #1d5fd6; border-color: #b8c6e4; background: #f7f9ff; }
+  .painel div[style*="border:1px solid #3a2a20"] { border-color: #d5def0 !important; background: #f7f9ff; border-radius: 14px !important; }
+  .painel hr { border-top-color: #d5def0 !important; }
+  .resultado-num { color: #e11d2e; }
+  .bloqueio { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg,#1d5fd6,#2f7bf0 60%,#e9f0fc); }
+  .bloqueio-box { width: 100%; max-width: 340px; background: #fff; border-radius: 22px; padding: 28px 22px 22px; text-align: center; border-bottom: 4px solid #e11d2e; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+  .bloqueio-box .logo.grande { width: 72px; height: 72px; font-size: 24px; margin: 0 auto 12px; background: #1d5fd6; color: #fff; border-radius: 20px; }
+  .bloqueio-box .logo.grande i { color: #ff6b78; }
+  .bloqueio-box h2 { margin: 0; font-size: 20px; color: #14233f; }
+  .bloqueio-box p { margin: 4px 0 16px; color: #5b6b86; font-size: 13.5px; }
+  .bloqueio-box input { text-align: center; font-size: 17px; }
+  .bloqueio-box button.acao { margin-top: 12px; }
+  .erro-bloqueio { color: #d62828; font-size: 13px; font-weight: 700; margin-top: 10px; min-height: 18px; }
+  body.trancado .card { visibility: hidden; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🛠️ Admin — DivinópolisTem</h1>
-
-    <div style="text-align:center; color:#e8a33d; font-size:14px; font-weight:700; margin-bottom:16px;" id="totalCadastros">
-      Carregando total de cadastros...
+  <div id="bloqueio" class="bloqueio">
+    <div class="bloqueio-box">
+      <div class="logo grande">Di<i>v</i>T</div>
+      <h2>Admin DivinópolisTem</h2>
+      <p>Digite a senha para entrar</p>
+      <input type="password" id="senhaBloqueio" placeholder="Senha" autocomplete="current-password">
+      <button class="acao" id="btnEntrar" onclick="entrar()">Entrar</button>
+      <div id="erroBloqueio" class="erro-bloqueio"></div>
     </div>
+  </div>
 
-    <div class="tabs">
-      <div class="tab active" id="tabBusca" onclick="mudarAba('busca')">🔍 Buscar nº</div>
-      <div class="tab" id="tabLiberar" onclick="mudarAba('liberar')">🎁 Liberar grátis</div>
-      <div class="tab" id="tabCriar" onclick="mudarAba('criar')">➕ Criar cadastro</div>
-      <div class="tab" id="tabDenuncias" onclick="mudarAba('denuncias')">🚩 Denúncias</div>
-      <div class="tab" id="tabFofocas" onclick="mudarAba('fofocas')">🗣️ Fofocas</div>
-      <div class="tab" id="tabVencidos" onclick="mudarAba('vencidos')">⏳ Vencidos</div>
-      <div class="tab" id="tabAnuncios" onclick="mudarAba('anuncios')">📢 Anúncios</div>
-      <div class="tab" id="tabAberturas" onclick="mudarAba('aberturas')">📈 Acessos</div>
-      <div class="tab" id="tabAvisos" onclick="mudarAba('avisos')">🔔 Avisos</div>
+  <div class="card">
+    <header class="topo">
+      <button class="voltar" id="btnVoltar" onclick="mudarAba(null)" style="display:none" aria-label="Voltar">←</button>
+      <div class="logo">Di<i>v</i>T</div>
+      <div class="topo-tit">
+        <div class="titulo" id="tituloTela">Admin DivinópolisTem</div>
+        <div class="subtitulo" id="subTela">Painel de controle</div>
+      </div>
+      <button class="voltar" id="btnBloquear" onclick="bloquear()" aria-label="Bloquear" title="Bloquear">🔒</button>
+      <button class="instalar" id="btnInstalar" onclick="instalarAdmin()" style="display:none">📲 Instalar</button>
+    </header>
+
+    <div id="telaInicio">
+      <div class="login" id="blocoLogin" style="display:none">
+        <input type="password" id="senhaGlobal" autocomplete="off">
+        <div id="avisoSenha" class="aviso-senha"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="stTotal">–</b><span>cadastros</span></div>
+        <div class="stat"><b id="stApp">–</b><span>pelo app</span></div>
+        <div class="stat"><b id="stSite">–</b><span>pelo navegador</span></div>
+      </div>
+      <div id="totalCadastros" style="display:none"></div>
+
+      <div class="grupo">Perfis</div>
+      <div class="tiles">
+        <button class="tile" onclick="mudarAba('busca')"><span class="ico">🔍</span><b>Buscar perfil</b><small>Achar pelo nome</small></button>
+        <button class="tile" onclick="mudarAba('criar')"><span class="ico">➕</span><b>Criar cadastro</b><small>Sem SMS</small></button>
+        <button class="tile" onclick="mudarAba('liberar')"><span class="ico">🎁</span><b>Liberar grátis</b><small>Dar dias de assinatura</small></button>
+        <button class="tile" onclick="mudarAba('vencidos')"><span class="ico">⏳</span><b>Vencidos</b><small>Assinatura acabou</small></button>
+      </div>
+
+      <div class="grupo">Moderação</div>
+      <div class="tiles">
+        <button class="tile" onclick="mudarAba('denuncias')"><span class="ico">🚩</span><b>Denúncias</b><small>Perfis e fofocas</small></button>
+        <button class="tile" onclick="mudarAba('fofocas')"><span class="ico">🗣️</span><b>Fofocas</b><small>Ver e apagar</small></button>
+      </div>
+
+      <div class="grupo">Divulgação</div>
+      <div class="tiles">
+        <button class="tile" onclick="mudarAba('anuncios')"><span class="ico">📢</span><b>Anúncios</b><small>Banner do app</small></button>
+        <button class="tile" onclick="mudarAba('avisos')"><span class="ico">🔔</span><b>Avisos</b><small>WhatsApp de vencimento</small></button>
+      </div>
+
+      <div class="grupo">Dados e ajustes</div>
+      <div class="tiles">
+        <button class="tile" onclick="mudarAba('aberturas')"><span class="ico">📈</span><b>Acessos</b><small>Quem abre o app</small></button>
+        <button class="tile" onclick="mudarAba('ajustes')"><span class="ico">⚙️</span><b>Ajustes</b><small>Site, jogo, preço</small></button>
+      </div>
+
+      <div class="dica-instalar" id="dicaInstalar" style="display:none">
+        📲 Para instalar o Admin como app: menu <b>⋮</b> do Chrome → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).
+      </div>
     </div>
 
     <!-- ABA: BUSCAR POR NOME -->
@@ -191,10 +297,10 @@
 
       <div id="resultadoLiberar"></div>
 
-      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+      <hr style="border:none; border-top:1px solid #d5def0; margin:24px 0;">
 
-      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Liberar TODOS de uma vez</h2>
-      <p style="font-size:12px; color:#bba9a0; margin:4px 0 12px;">
+      <h2 style="font-size:14px; margin-top:0; color:#1d5fd6;">Liberar TODOS de uma vez</h2>
+      <p style="font-size:12px; color:#5b6b86; margin:4px 0 12px;">
         Ativa a assinatura de todos os cadastros existentes. Útil enquanto o app tem poucos usuários.
       </p>
 
@@ -250,10 +356,10 @@
 
       <div id="resultadoDenuncias"></div>
 
-      <h2 style="font-size:14px; margin-top:20px; color:#e8a33d;">Perfis escondidos por denúncia</h2>
+      <h2 style="font-size:14px; margin-top:20px; color:#1d5fd6;">Perfis escondidos por denúncia</h2>
       <div id="listaPerfisDenunciados"><div class="vazio">Carrega pra ver a lista.</div></div>
 
-      <h2 style="font-size:14px; margin-top:20px; color:#e8a33d;">Fofocas escondidas por denúncia</h2>
+      <h2 style="font-size:14px; margin-top:20px; color:#1d5fd6;">Fofocas escondidas por denúncia</h2>
       <div id="listaFofocasDenunciadas"><div class="vazio">Carrega pra ver a lista.</div></div>
     </div>
 
@@ -263,7 +369,7 @@
       <input type="password" id="senhaFofocas" placeholder="Senha do painel">
       <button class="btn-atualizar" style="margin-top:12px;" onclick="carregarFofocasAdmin(true)">🔄 Carregar fofocas</button>
 
-      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+      <p style="font-size:12px; color:#5b6b86; margin:14px 0 0;">
         Todas as fofocas, da mais nova pra mais antiga (inclusive as escondidas por denúncia).
         Apague o que for ofensivo.
       </p>
@@ -278,7 +384,7 @@
       <input type="password" id="senhaVencidos" placeholder="Senha do painel">
       <button class="btn-atualizar" onclick="carregarVencidos()">🔄 Carregar vencidos</button>
 
-      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+      <p style="font-size:12px; color:#5b6b86; margin:14px 0 0;">
         Cadastros que sumiram da busca por assinatura vencida. Escolha um pra liberar de novo, ou deixe vencido mesmo.
       </p>
 
@@ -291,7 +397,7 @@
       <input type="password" id="senhaAberturas" placeholder="Senha do painel">
       <button class="btn-atualizar" onclick="carregarAberturas()">🔄 Carregar acessos</button>
 
-      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+      <p style="font-size:12px; color:#5b6b86; margin:14px 0 0;">
         Pessoas diferentes que abriram o app (ou o site, no iPhone/PC) em cada dia (últimos 30 dias). Quem abre várias vezes no mesmo dia conta 1.
       </p>
 
@@ -304,14 +410,14 @@
       <input type="password" id="senhaAvisos" placeholder="Senha do painel">
       <button class="btn-atualizar" onclick="carregarAvisos()">🔄 Carregar</button>
 
-      <p style="font-size:12px; color:#bba9a0; margin:14px 0 0;">
+      <p style="font-size:12px; color:#5b6b86; margin:14px 0 0;">
         Manda WhatsApp pra quem tem assinatura do perfil ou anúncio de banner perto de vencer (3 dias antes) e depois que venceu. Cada aviso sai uma vez só, entre 9h e 19h.
       </p>
 
       <div id="statusAvisos" style="margin-top:12px; font-size:14px;"></div>
       <button class="acao" id="btnToggleAvisos" onclick="alternarAvisos()" style="display:none;"></button>
 
-      <hr style="border:none; border-top:1px solid #3a2a20; margin:20px 0;">
+      <hr style="border:none; border-top:1px solid #d5def0; margin:20px 0;">
       <button class="acao" onclick="listaManualAvisos()">📲 Avisar pelo meu WhatsApp (lista)</button>
       <div id="listaManualAvisos" style="margin-top:12px;"></div>
 
@@ -326,24 +432,21 @@
       <div id="resultadoAvisos" style="margin-top:14px; font-size:13px; word-break:break-word;"></div>
     </div>
 
-    <!-- ABA: ANÚNCIOS -->
-    <div class="painel" id="painelAnuncios">
-      <label>Senha</label>
-      <input type="password" id="senhaAnuncios" placeholder="Senha do painel">
-
-      <div style="border:1px solid #3a2a20; border-radius:12px; padding:14px; margin:6px 0 18px;">
-        <h2 style="font-size:14px; margin:0 0 6px; color:#e8a33d;">Site para o público</h2>
-        <p style="font-size:12px; color:#bba9a0; margin:0 0 10px;">Fechado: quem entra no site vê "Em breve". O app e o admin continuam funcionando.</p>
+    <!-- ABA: AJUSTES -->
+    <div class="painel" id="painelAjustes">
+      <div style="border:1px solid #d5def0; border-radius:12px; padding:14px; margin:6px 0 18px;">
+        <h2 style="font-size:14px; margin:0 0 6px; color:#1d5fd6;">Site para o público</h2>
+        <p style="font-size:12px; color:#5b6b86; margin:0 0 10px;">Fechado: quem entra no site vê "Em breve". O app e o admin continuam funcionando.</p>
         <div id="statusSite" style="font-size:14px; font-weight:700; margin-bottom:10px;">Carregando...</div>
         <button class="acao" id="btnSite" style="margin:0;" onclick="alternarSite()" disabled>...</button>
         <div id="resultadoSite" style="margin-top:8px; font-size:12.5px;"></div>
       </div>
 
-      <div style="border:1px solid #3a2a20; border-radius:12px; padding:14px; margin:6px 0 18px;">
-        <h2 style="font-size:14px; margin:0 0 6px; color:#e8a33d;">Caça-palavras</h2>
-        <p style="font-size:12px; color:#bba9a0; margin:0 0 10px;">Zera o recorde do desafio (use depois dos testes).</p>
+      <div style="border:1px solid #d5def0; border-radius:12px; padding:14px; margin:6px 0 18px;">
+        <h2 style="font-size:14px; margin:0 0 6px; color:#1d5fd6;">Caça-palavras</h2>
+        <p style="font-size:12px; color:#5b6b86; margin:0 0 10px;">Zera o recorde do desafio (use depois dos testes).</p>
         <button class="acao" style="margin:0;" onclick="zerarRecordeJogo()">Zerar recorde do desafio</button>
-        <p style="font-size:12px; color:#bba9a0; margin:10px 0 6px;">Pôr/remover um jogador no ranking (tempo em minutos e segundos):</p>
+        <p style="font-size:12px; color:#5b6b86; margin:10px 0 6px;">Pôr/remover um jogador no ranking (tempo em minutos e segundos):</p>
         <input type="text" id="jogoNome" placeholder="Nome (ex.: Gerinho)" style="margin-bottom:6px;">
         <div style="display:flex; gap:6px; margin-bottom:6px;"><input type="number" id="jogoMin" placeholder="min" value="2" style="width:50%;"><input type="number" id="jogoSeg" placeholder="seg" value="17" style="width:50%;"></div>
         <button class="acao" style="margin:0 6px 0 0;" onclick="definirTempoJogo()">Pôr no ranking</button>
@@ -357,17 +460,21 @@
         <button class="acao" style="width:auto; margin:0; padding:12px 16px;" onclick="salvarPrecoAnuncio()">Salvar</button>
       </div>
       <div id="resultadoPreco" style="margin-top:8px; font-size:12.5px;"></div>
+    </div>
 
-      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+    <!-- ABA: ANÚNCIOS -->
+    <div class="painel" id="painelAnuncios">
+      <label>Senha</label>
+      <input type="password" id="senhaAnuncios" placeholder="Senha do painel">
 
-      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Gerar link pra um cliente anunciar</h2>
-      <p style="font-size:12px; color:#bba9a0; margin:4px 0 12px;">
+      <h2 style="font-size:14px; margin-top:0; color:#1d5fd6;">Gerar link pra um cliente anunciar</h2>
+      <p style="font-size:12px; color:#5b6b86; margin:4px 0 12px;">
         Cria um link único e protegido — o cliente sobe a própria imagem e paga por lá, sem precisar de senha.
       </p>
       <button class="acao" style="margin-top:0;" onclick="gerarLinkAnuncio()">🔗 Gerar link novo</button>
       <div id="resultadoLinkAnuncio" style="margin-top:10px; font-size:13px; word-break:break-all;"></div>
 
-      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+      <hr style="border:none; border-top:1px solid #d5def0; margin:24px 0;">
 
       <label>Imagem do anúncio (cadastro manual, direto por você)</label>
       <input type="file" id="imagemAnuncio" accept="image/*">
@@ -389,9 +496,9 @@
 
       <div id="resultadoAnuncio"></div>
 
-      <hr style="border:none; border-top:1px solid #3a2a20; margin:24px 0;">
+      <hr style="border:none; border-top:1px solid #d5def0; margin:24px 0;">
 
-      <h2 style="font-size:14px; margin-top:0; color:#e8a33d;">Anúncios cadastrados (até 6 no carrossel)</h2>
+      <h2 style="font-size:14px; margin-top:0; color:#1d5fd6;">Anúncios cadastrados (até 6 no carrossel)</h2>
       <button class="btn-atualizar" onclick="carregarAnuncios()">🔄 Carregar anúncios</button>
 
       <div id="listaAnuncios" style="margin-top:12px;"><div class="vazio">Carrega pra ver a lista.</div></div>
@@ -420,6 +527,9 @@ document.getElementById('categoriaCriar').innerHTML = CATEGORIAS.map(
   try {
     const resp = await fetch('/admin/total-cadastros');
     const dados = await resp.json();
+    document.getElementById('stTotal').textContent = dados.total;
+    document.getElementById('stApp').textContent = (dados.app ?? 0) + ' · ' + (dados.total ? Math.round((dados.app || 0) / dados.total * 100) : 0) + '%';
+    document.getElementById('stSite').textContent = (dados.navegador ?? 0) + ' · ' + (dados.total ? Math.round((dados.navegador || 0) / dados.total * 100) : 0) + '%';
     const pct = (n, t) => t ? (Math.round((n || 0) / t * 1000) / 10).toString().replace('.', ',') + '%' : '0%';
     document.getElementById('totalCadastros').textContent =
       `👥 ${dados.total} cadastro${dados.total === 1 ? '' : 's'} no total` +
@@ -468,36 +578,133 @@ async function carregarAberturas() {
       dados.dias.map((d, i) => `
         <div style="display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13px;">
           <span style="width:86px; flex-shrink:0;">${i === 0 && d.dia === new Date().toLocaleDateString('pt-BR') ? 'Hoje' : d.dia}</span>
-          <div style="flex:1; background:#2a1d18; border-radius:4px; height:14px;">
-            <div style="width:${Math.max(2, d.pessoas / max * 100)}%; background:#e8a33d; height:100%; border-radius:4px;"></div>
+          <div style="flex:1; background:#e3eaf8; border-radius:4px; height:14px;">
+            <div style="width:${Math.max(2, d.pessoas / max * 100)}%; background:#1d5fd6; height:100%; border-radius:4px;"></div>
           </div>
           <b style="width:40px; text-align:right;">${d.pessoas}</b>
         </div>
-        <div style="font-size:11.5px; color:#bba9a0; margin:-2px 0 8px 96px;">📱 ${d.app} app · 🍎 ${d.iphone} iPhone · 🌐 ${d.site} PC/navegador</div>`).join('');
+        <div style="font-size:11.5px; color:#5b6b86; margin:-2px 0 8px 96px;">📱 ${d.app} app · 🍎 ${d.iphone} iPhone · 🌐 ${d.site} PC/navegador</div>`).join('');
   } catch {
     div.innerHTML = '<span class="erro">Erro de conexão.</span>';
   }
 }
 
+const TELAS = {
+  busca:     ['Buscar perfil', 'Achar pelo nome do negócio ou pessoa'],
+  criar:     ['Criar cadastro', 'Cadastrar sem precisar de SMS'],
+  liberar:   ['Liberar grátis', 'Dar dias de assinatura'],
+  vencidos:  ['Vencidos', 'Cadastros com assinatura vencida'],
+  denuncias: ['Denúncias', 'Perfis e fofocas denunciados'],
+  fofocas:   ['Fofocas', 'Ver tudo e apagar o ofensivo'],
+  anuncios:  ['Anúncios', 'Banners do carrossel do app'],
+  avisos:    ['Avisos', 'WhatsApp de vencimento'],
+  aberturas: ['Acessos', 'Quem abriu o app por dia'],
+  ajustes:   ['Ajustes', 'Site, jogo e preço do anúncio'],
+};
+const PAINEIS = { busca:'painelBusca', criar:'painelCriar', liberar:'painelLiberar', vencidos:'painelVencidos',
+  denuncias:'painelDenuncias', fofocas:'painelFofocas', anuncios:'painelAnuncios', avisos:'painelAvisos',
+  aberturas:'painelAberturas', ajustes:'painelAjustes' };
+const AUTO_CARREGAR = {
+  denuncias: () => carregarDenuncias(), fofocas: () => carregarFofocasAdmin(true), vencidos: () => carregarVencidos(),
+  aberturas: () => carregarAberturas(), avisos: () => carregarAvisos(), anuncios: () => carregarAnuncios(),
+};
+
+function sincronizarSenha() {
+  const v = document.getElementById('senhaGlobal').value.trim();
+  document.querySelectorAll('input[id^="senha"]').forEach(i => { if (i.id !== 'senhaGlobal' && i.id !== 'senhaBloqueio') i.value = v; });
+  return v;
+}
+
+async function entrar() {
+  const inp = document.getElementById('senhaBloqueio');
+  const senha = inp.value.trim();
+  const erro = document.getElementById('erroBloqueio');
+  const btn = document.getElementById('btnEntrar');
+  if (!senha) { erro.textContent = 'Digite a senha.'; return; }
+  btn.disabled = true; erro.textContent = '';
+  try {
+    const resp = await fetch('/admin/verificar-senha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha }) });
+    const d = await resp.json().catch(() => ({}));
+    if (resp.ok) {
+      document.getElementById('senhaGlobal').value = senha;
+      sincronizarSenha();
+      inp.value = '';
+      document.getElementById('bloqueio').style.display = 'none';
+      document.body.classList.remove('trancado');
+    } else {
+      erro.textContent = d.erro || 'Senha incorreta.';
+      inp.classList.remove('tremer'); void inp.offsetWidth; inp.classList.add('tremer');
+      inp.select();
+    }
+  } catch (e) { erro.textContent = 'Sem conexão com o servidor.'; }
+  btn.disabled = false;
+}
+
+function bloquear() {
+  document.getElementById('senhaGlobal').value = '';
+  sincronizarSenha();
+  mudarAba(null);
+  document.body.classList.add('trancado');
+  document.getElementById('bloqueio').style.display = 'flex';
+  document.getElementById('senhaBloqueio').value = '';
+}
+
+// bloqueia de novo se ficar mais de 1 minuto fora do app
+let saiuEm = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saiuEm = Date.now();
+  else if (saiuEm && Date.now() - saiuEm > 60000 && !document.body.classList.contains('trancado')) bloquear();
+});
+
 function mudarAba(aba) {
-  document.getElementById('tabBusca').classList.toggle('active', aba === 'busca');
-  document.getElementById('tabLiberar').classList.toggle('active', aba === 'liberar');
-  document.getElementById('tabCriar').classList.toggle('active', aba === 'criar');
-  document.getElementById('tabDenuncias').classList.toggle('active', aba === 'denuncias');
-  document.getElementById('tabFofocas').classList.toggle('active', aba === 'fofocas');
-  document.getElementById('tabVencidos').classList.toggle('active', aba === 'vencidos');
-  document.getElementById('tabAnuncios').classList.toggle('active', aba === 'anuncios');
-  document.getElementById('tabAberturas').classList.toggle('active', aba === 'aberturas');
-  document.getElementById('tabAvisos').classList.toggle('active', aba === 'avisos');
-  document.getElementById('painelAvisos').classList.toggle('active', aba === 'avisos');
-  document.getElementById('painelAberturas').classList.toggle('active', aba === 'aberturas');
-  document.getElementById('painelBusca').classList.toggle('active', aba === 'busca');
-  document.getElementById('painelLiberar').classList.toggle('active', aba === 'liberar');
-  document.getElementById('painelCriar').classList.toggle('active', aba === 'criar');
-  document.getElementById('painelDenuncias').classList.toggle('active', aba === 'denuncias');
-  document.getElementById('painelFofocas').classList.toggle('active', aba === 'fofocas');
-  document.getElementById('painelVencidos').classList.toggle('active', aba === 'vencidos');
-  document.getElementById('painelAnuncios').classList.toggle('active', aba === 'anuncios');
+  const inicio = document.getElementById('telaInicio');
+  if (aba && !sincronizarSenha()) { bloquear(); return; }
+  Object.keys(PAINEIS).forEach(k => document.getElementById(PAINEIS[k]).classList.toggle('active', k === aba));
+  inicio.style.display = aba ? 'none' : '';
+  document.getElementById('btnVoltar').style.display = aba ? '' : 'none';
+  const t = aba ? TELAS[aba] : ['Admin DivinópolisTem', 'Painel de controle'];
+  document.getElementById('tituloTela').textContent = t[0];
+  document.getElementById('subTela').textContent = t[1];
+  window.scrollTo(0, 0);
+  if (aba && AUTO_CARREGAR[aba]) { try { AUTO_CARREGAR[aba](); } catch (e) {} }
+}
+
+(function iniciarAdmin() {
+  document.querySelectorAll('input[id^="senha"]').forEach(i => {
+    if (i.id === 'senhaGlobal' || i.id === 'senhaBloqueio') return;
+    i.classList.add('senha-oculta');
+    const l = i.previousElementSibling;
+    if (l && l.tagName === 'LABEL') l.style.display = 'none';
+  });
+  document.body.classList.add('trancado');
+  document.getElementById('senhaBloqueio').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  sincronizarSenha();
+  mudarAba(null);
+})();
+
+// ---- Instalar como app (PWA) ----
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); promptInstalar = e;
+  document.getElementById('btnInstalar').style.display = '';
+  document.getElementById('dicaInstalar').style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('btnInstalar').style.display = 'none';
+  document.getElementById('dicaInstalar').style.display = 'none';
+});
+async function instalarAdmin() {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  try { await promptInstalar.userChoice; } catch (e) {}
+  promptInstalar = null;
+  document.getElementById('btnInstalar').style.display = 'none';
+}
+if (!window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+  setTimeout(() => { if (!promptInstalar) document.getElementById('dicaInstalar').style.display = ''; }, 1500);
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw-admin.js', { scope: '/admin.html' }).catch(() => {});
 }
 
 async function buscarNome() {
@@ -629,7 +836,7 @@ async function carregarAvisos() {
     document.getElementById('statusAvisos').innerHTML =
       (d.ativo ? '<span class="ok">🟢 Avisos LIGADOS</span>' : '<span class="erro">🔴 Avisos DESLIGADOS</span>') +
       '<br>' + (d.configurado ? '<span class="ok">WhatsApp configurado</span>' : '<span class="erro">WhatsApp ainda não configurado no servidor</span>') +
-      (d.ultimos.length ? '<div style="margin-top:8px; font-size:12px; color:#bba9a0;">Últimos envios:<br>' + d.ultimos.map(u => `${u.quando} — ${u.tipo} (${u.etapa})`).join('<br>') + '</div>' : '');
+      (d.ultimos.length ? '<div style="margin-top:8px; font-size:12px; color:#5b6b86;">Últimos envios:<br>' + d.ultimos.map(u => `${u.quando} — ${u.tipo} (${u.etapa})`).join('<br>') + '</div>' : '');
   } catch (e) { mostrarAvisos(`<span class="erro">❌ ${e.message}</span>`); }
 }
 async function alternarAvisos() {
@@ -848,7 +1055,7 @@ async function criarCadastro() {
     if (resp.ok) {
       resultado.innerHTML = `
         <span class="ok">✅ Cadastro #${dados.id} criado! Manda esse link pro seu amigo:</span>
-        <div style="margin-top:8px; padding:10px; background:#17111d; border-radius:8px; word-break:break-all;">
+        <div style="margin-top:8px; padding:10px; background:#f1f5fd; border-radius:8px; word-break:break-all;">
           ${window.location.origin}/perfil.html?id=${dados.id}
         </div>`;
     } else {
@@ -1235,7 +1442,7 @@ async function gerarLinkAnuncio() {
     if (resp.ok) {
       resultado.innerHTML = `
         <span class="ok">✅ Link gerado! Manda esse link pro cliente:</span>
-        <div style="margin-top:8px; padding:10px; background:#17111d; border-radius:8px; word-break:break-all;" id="linkGeradoTexto">${dados.link}</div>
+        <div style="margin-top:8px; padding:10px; background:#f1f5fd; border-radius:8px; word-break:break-all;" id="linkGeradoTexto">${dados.link}</div>
         <button class="btn-atualizar" style="margin-top:8px;" onclick="copiarLinkAnuncio()">📋 Copiar link</button>
       `;
       carregarAnuncios();
@@ -1426,7 +1633,7 @@ async function carregarAnuncios() {
       const pendente = a.status === 'aguardando_pagamento';
       const thumb = a.imagem_url
         ? `<img src="${a.imagem_url}" style="width:52px; height:36px; object-fit:cover; border-radius:6px; flex-shrink:0;">`
-        : `<div style="width:52px; height:36px; border-radius:6px; flex-shrink:0; background:#17111d; display:flex; align-items:center; justify-content:center; font-size:16px;">⏳</div>`;
+        : `<div style="width:52px; height:36px; border-radius:6px; flex-shrink:0; background:#f1f5fd; display:flex; align-items:center; justify-content:center; font-size:16px;">⏳</div>`;
       const statusTexto = pendente
         ? '🟡 Aguardando pagamento do cliente'
         : (a.ativo ? '🟢 Ativo' : '⚪ Pausado');
@@ -1438,7 +1645,7 @@ async function carregarAnuncios() {
             <div class="resultado-meta">${a.so_imagem ? '🖼️ só imagem · ' : (a.link ? '🔗 ' + escaparTextoFofoca(a.link) + ' · ' : (a.whatsapp ? '📱 ' + a.whatsapp + ' · ' : ''))}${statusTexto}</div>
           </div>
           ${!pendente ? `
-            <button class="btn-excluir" style="border-color:#e8a33d; color:#e8a33d;" onclick="alternarAnuncio(${a.id})">
+            <button class="btn-excluir" style="border-color:#1d5fd6; color:#1d5fd6;" onclick="alternarAnuncio(${a.id})">
               ${a.ativo ? '⏸️ Pausar' : '▶️ Ativar'}
             </button>
           ` : ''}
